@@ -1,0 +1,91 @@
+/* Estilos compartidos por los módulos administrativos B-15..B-19 y B-20.
+   Se mantiene deliberadamente compacto para no superar los budgets. */
+.gestion { padding: 1rem; border: 1px solid #e2e8f0; border-radius: 4px; min-width: 0; color: #334155; }
+.titulo { color: #17324d; font-size: 17px; font-weight: 700; letter-spacing: .5px; padding: 0 .5rem; }
+.filtros { display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: .8rem; }
+.campo { display: flex; flex-direction: column; gap: .3rem; }
+.campo-filtro { flex: 0 1 300px; min-width: 190px; }
+.etiqueta { font-size: 13px; color: #475569; }
+.filtro-texto, .campo input[type="text"], .campo select, .fila input, .fila select {
+  padding: .42rem .55rem; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 13px;
+  box-sizing: border-box; background: #fff; color: #334155;
+}
+.filtro-texto { width: 100%; }
+.lado-derecho { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; }
+.radios { display: flex; gap: .75rem; font-size: 13px; flex-wrap: wrap; }
+.radios label { display: flex; align-items: center; gap: .25rem; cursor: pointer; }
+.btn-nuevo, .btn-guardar { background: #1e6bb8; color: #fff; border: none; padding: .5rem .9rem; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 13px; }
+.btn-nuevo:hover, .btn-guardar:hover { background: #17538d; }
+.btn-cancelar { background: #64748b; color: #fff; border: none; padding: .5rem 1rem; border-radius: 4px; cursor: pointer; font-size: 13px; }
+.btn-cancelar:hover { background: #475569; }
+.aviso { margin: .35rem 0; font-size: 13px; color: #475569; }
+.aviso.ok { color: #15803d; }
+.aviso.error, .error { color: #b91c1c; font-size: 13px; }
+.hint { font-size: 12px; color: #64748b; }
+.tabla-wrap { overflow-x: auto; }
+.tabla { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e2e8f0; }
+.tabla th, .tabla td { border: 1px solid #e2e8f0; padding: .45rem .5rem; text-align: left; font-size: 13px; }
+.tabla thead th { background: #eef2f7; color: #17324d; font-weight: 600; }
+.col-estado { width: 70px; text-align: center; }
+.col-accion { width: 42px; text-align: center; }
+.tabla .col-accion button {
+  min-width: 26px; height: 26px; border: 1px solid #cbd5e1; background: #f8fafc;
+  border-radius: 4px; cursor: pointer; font-size: 12px; color: #334155;
+}
+.tabla .col-accion button:hover:not(:disabled) { background: #e2e8f0; }
+.tabla .col-accion button:disabled { opacity: .3; cursor: not-allowed; }
+.tabla .col-accion button img { width: 16px; height: 16px; display: block; margin: auto; }
+.estado { font-size: 16px; }
+.sin-resultados { text-align: center; color: #94a3b8; padding: 1.2rem; }
+.paginador { display: flex; gap: .25rem; align-items: center; justify-content: center; margin-top: .8rem; flex-wrap: wrap; }
+.paginador button { min-width: 30px; padding: .3rem .5rem; border: 1px solid #cbd5e1; background: #fff; border-radius: 4px; cursor: pointer; font-size: 12px; }
+.paginador button.activo { background: #1e6bb8; border-color: #1e6bb8; color: #fff; font-weight: 700; }
+.paginador button:disabled { opacity: .4; cursor: not-allowed; }
+.total { margin-left: .8rem; font-size: 12px; color: #64748b; }
+
+/* Ventanas modales (CRUD) */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, .55); z-index: 1000; }
+.modal { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 1001; padding: 1rem; }
+.modal-caja { background: #fff; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.3); width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; padding: 1.2rem; }
+.modal-caja h3 { margin: 0 0 1rem; padding-bottom: .7rem; border-bottom: 1px solid #e2e8f0; color: #17324d; font-size: 16px; }
+.fila { display: flex; align-items: center; gap: .75rem; margin-bottom: .7rem; }
+.fila label { width: 120px; font-size: 13px; color: #475569; flex-shrink: 0; }
+.fila input { flex: 1 1 180px; }
+.modal-pie { display: flex; justify-content: center; gap: 1rem; margin-top: 1.1rem; }
+
+/* B-17..B-19: dos paneles de asignación */
+.asignaciones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.panel { border: 1px solid #e2e8f0; border-radius: 4px; background: #fff; padding: .8rem; min-width: 0; }
+.panel h3 { margin: 0 0 .7rem; color: #17324d; font-size: 14px; }
+.panel .filtros { margin-bottom: .5rem; }
+.panel .campo-filtro { flex: 1 1 150px; min-width: 140px; }
+.fila-opcion { display: flex; align-items: center; gap: .5rem; padding: .3rem .2rem; border-bottom: 1px solid #f1f5f9; font-size: 13px; }
+.fila-opcion:hover { background: #f8fafc; }
+.fila-opcion.seleccionada { background: #e0f2fe; }
+.fila-opcion .codigo { color: #64748b; font-size: 12px; min-width: 45px; }
+.fila-opcion .nombre { flex: 1; }
+.lista { min-height: 220px; }
+.panel .paginador { margin-top: .6rem; }
+
+/* B-20 búsqueda y visor públicos */
+.buscador, .visor { padding: 1rem; color: #334155; }
+.buscador h1, .visor h1 { color: #17324d; font-size: 20px; margin: 0 0 1rem; }
+.buscador .filtros { max-width: 900px; }
+.buscador .campo { flex: 1 1 180px; }
+.resultados { display: grid; gap: .7rem; margin-top: 1rem; }
+.tarjeta { border: 1px solid #e2e8f0; border-radius: 6px; padding: .8rem 1rem; background: #fff; }
+.tarjeta a { color: #1e6bb8; font-weight: 700; text-decoration: none; font-size: 15px; }
+.tarjeta a:hover { text-decoration: underline; }
+.tarjeta .ver-documento { display: inline-block; margin-top: .35rem; font-size: 13px; }
+.tarjeta .meta { margin: .3rem 0 0; font-size: 12px; color: #64748b; }
+.tarjeta .sin-docum { color: #b91c1c; font-size: 12px; margin: .3rem 0 0; }
+.visor-datos { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: .8rem; font-size: 13px; }
+.visor-frame { width: 100%; height: 70vh; min-height: 420px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; }
+.volver { display: inline-block; margin-top: .8rem; color: #1e6bb8; font-size: 13px; }
+
+@media (max-width: 760px) {
+  .asignaciones { grid-template-columns: 1fr; }
+  .lado-derecho { margin-left: 0; align-items: flex-start; }
+  .fila { flex-direction: column; align-items: stretch; }
+  .fila label { width: 100%; }
+}

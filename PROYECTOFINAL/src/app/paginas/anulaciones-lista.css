@@ -1,0 +1,31 @@
+@import url('./devoluciones-lista.css');
+
+.col-radio {
+  width: 38px;
+  text-align: center;
+}
+
+.tabla tr.seleccionada {
+  background: #eff6ff;
+}
+
+.btn-anular {
+  min-width: 26px;
+  height: 26px;
+  border: 1px solid #fca5a5;
+  background: #fee2e2;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 0 .5rem;
+  color: #b91c1c;
+}
+
+.btn-anular:hover:not(:disabled) {
+  background: #fecaca;
+}
+
+.btn-anular:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}

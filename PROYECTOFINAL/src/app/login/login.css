@@ -1,0 +1,108 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+.login-pagina{
+    min-height:100%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:transparent;
+    font-family:Arial,sans-serif;
+    padding:10px;
+}
+.login-caja{
+    width:380px;
+    max-width:100%;
+    background:#FFFFFF;
+    border:1px solid #D9E2E8;
+    border-radius:8px;
+    box-shadow:0 4px 15px rgba(0,0,0,.12);
+    padding:30px 25px;
+}
+.login-caja h2{
+    text-align:center;
+    color:#17324D;
+    font-size:20px;
+    margin-bottom:25px;
+    text-transform:uppercase;
+    letter-spacing:2px;
+}
+.login-caja form{
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+}
+.campo{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+}
+.campo label{
+    color:#17324D;
+    font-size:13px;
+    font-weight:bold;
+}
+.campo input{
+    height:38px;
+    padding:0 12px;
+    border:1px solid #CBD5E1;
+    border-radius:4px;
+    background:#FFFFFF;
+    color:#334155;
+    font-size:14px;
+    outline:none;
+}
+.campo input:focus{
+    border-color:#245B7A;
+    box-shadow:0 0 0 2px rgba(36,91,122,.12);
+}
+.error{
+    color:#B42318;
+    font-size:13px;
+    font-weight:bold;
+    text-align:center;
+}
+.btn-entrar{
+    height:42px;
+    border:1px solid #17324D;
+    border-radius:5px;
+    background:#17324D;
+    color:#FFFFFF;
+    font-size:15px;
+    font-weight:bold;
+    letter-spacing:1px;
+    cursor:pointer;
+}
+.btn-entrar:hover{
+    background:#245B7A;
+    border-color:#245B7A;
+}
+.btn-entrar:disabled{
+    background:#94A3B8;
+    border-color:#94A3B8;
+    cursor:not-allowed;
+}
+.botones-login{
+    display:flex;
+    gap:10px;
+}
+.botones-login button{
+    flex:1;
+}
+.btn-cancelar{
+    height:42px;
+    border:1px solid #CBD5E1;
+    border-radius:5px;
+    background:#FFFFFF;
+    color:#475569;
+    font-size:15px;
+    font-weight:bold;
+    letter-spacing:1px;
+    cursor:pointer;
+}
+.btn-cancelar:hover{
+    background:#F1F5F9;
+    border-color:#94A3B8;
+}

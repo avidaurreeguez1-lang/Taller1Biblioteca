@@ -1,0 +1,98 @@
+<fieldset class="gestion">
+  <legend class="titulo">{{ config.titulo }} :</legend>
+
+  @if (mensaje()) { <p class="aviso ok">{{ mensaje() }}</p> }
+  @if (error()) { <p class="aviso error">{{ error() }}</p> }
+
+  <div class="asignaciones">
+    <!-- Lista izquierda: se elige un elemento con radio button -->
+    <section class="panel">
+      <h3>{{ config.izquierdaTitulo }}</h3>
+      <div class="filtros">
+        <div class="campo campo-filtro">
+          <label class="etiqueta" for="filtroIzq">Filtro:</label>
+          <input id="filtroIzq" type="text" class="filtro-texto"
+            [ngModel]="izqFiltro()" (ngModelChange)="izqFiltro.set($event)"
+            (keyup.enter)="filtrarIzquierda()">
+        </div>
+      </div>
+
+      <div class="lista">
+        @for (f of izqFilas(); track config.codigoIzquierda(f); let i = $index) {
+          <label class="fila-opcion" [class.seleccionada]="estaSeleccionado(f)">
+            <input type="radio" name="entidadIzquierda"
+              [checked]="estaSeleccionado(f)" (change)="seleccionar(f)">
+            <span class="codigo">{{ config.numeracionIzquierdaPorPagina
+              ? (izqPagina() - 1) * config.numeracionIzquierdaPorPagina + i + 1
+              : config.codigoIzquierda(f) }}</span>
+            <span class="nombre">{{ config.textoIzquierda(f) }}</span>
+          </label>
+        }
+        @if (!izqCargando() && izqFilas().length === 0) {
+          <p class="sin-resultados">No hay registros para mostrar</p>
+        }
+        @if (izqCargando()) { <p class="aviso">Cargando...</p> }
+      </div>
+
+      <div class="paginador">
+        <button type="button" (click)="irIzquierda(izqPagina() - 1)" [disabled]="izqPagina() <= 1">&lt;&lt;</button>
+        @for (pg of izqPaginas(); track pg) {
+          <button type="button" (click)="irIzquierda(pg)" [class.activo]="pg === izqPagina()">{{ pg }}</button>
+        }
+        <button type="button" (click)="irIzquierda(izqPagina() + 1)" [disabled]="izqPagina() >= izqTotalPaginas()">&gt;&gt;</button>
+        <span class="total">Total: {{ izqTotal() }}</span>
+      </div>
+    </section>
+
+    <!-- Lista derecha: checks; cada cambio se guarda de inmediato -->
+    <section class="panel">
+      <h3>{{ config.derechaTitulo }}</h3>
+      @if (izqSeleccionado() !== null) {
+        <div class="filtros">
+          <div class="campo campo-filtro">
+            <label class="etiqueta" for="filtroDer">Filtro:</label>
+            <input id="filtroDer" type="text" class="filtro-texto"
+              [ngModel]="derFiltro()" (ngModelChange)="derFiltro.set($event)"
+              (keyup.enter)="filtrarDerecha()">
+          </div>
+          <div class="campo">
+            <label class="etiqueta" for="filtroAsignado">Asignados:</label>
+            <select id="filtroAsignado"
+              [ngModel]="derAsignado()" (ngModelChange)="cambiarFiltroAsignado($event)">
+              <option value="">Todos</option>
+              <option value="SI">SI asignados</option>
+              <option value="NO">NO asignados</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="lista">
+          @for (f of derFilas(); track config.codigoDerecha(f); let i = $index) {
+            <label class="fila-opcion">
+              <input type="checkbox" [checked]="esAsignado(f)" (change)="cambiarAsignacion(f, $event)">
+              <span class="codigo">{{ config.numeracionDerechaPorPagina
+                ? (derPagina() - 1) * config.numeracionDerechaPorPagina + i + 1
+                : config.codigoDerecha(f) }}</span>
+              <span class="nombre">{{ config.textoDerecha(f) }}</span>
+            </label>
+          }
+          @if (!derCargando() && derFilas().length === 0) {
+            <p class="sin-resultados">No hay registros para mostrar</p>
+          }
+          @if (derCargando()) { <p class="aviso">Cargando...</p> }
+        </div>
+
+        <div class="paginador">
+          <button type="button" (click)="irDerecha(derPagina() - 1)" [disabled]="derPagina() <= 1">&lt;&lt;</button>
+          @for (pg of derPaginas(); track pg) {
+            <button type="button" (click)="irDerecha(pg)" [class.activo]="pg === derPagina()">{{ pg }}</button>
+          }
+          <button type="button" (click)="irDerecha(derPagina() + 1)" [disabled]="derPagina() >= derTotalPaginas()">&gt;&gt;</button>
+          <span class="total">Total: {{ derTotal() }}</span>
+        </div>
+      } @else {
+        <p class="sin-resultados">Seleccione un elemento de la lista izquierda</p>
+      }
+    </section>
+  </div>
+</fieldset>

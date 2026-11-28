@@ -1,0 +1,38 @@
+<div class="login-pagina">
+
+  <div class="login-caja">
+
+    <h2>Conexión al sistema</h2>
+
+    <form (ngSubmit)="logear()">
+
+      <div class="campo">
+        <label for="login">Usuario</label><input type="text"
+          id="login"
+          name="login"
+          placeholder="Ingrese su usuario"
+          [(ngModel)]="credenciales.login"
+          required>
+      </div>
+
+      <div class="campo">
+        <label for="passwd">Contraseña</label>
+        <input
+          type="password"
+          id="passwd"
+          name="passwd"
+          placeholder="Ingrese su contraseña"
+          [(ngModel)]="credenciales.passwd"
+          required>
+      </div>
+      <p class="error" *ngIf="errorMensaje">{{ errorMensaje }}</p>
+
+      <div class="botones-login">
+        <button type="button" class="btn-cancelar" (click)="cancelar()">Cancelar</button>
+        <button type="submit" class="btn-entrar" [disabled]="enviando">{{ enviando ? 'Verificando...' : 'Aceptar' }}</button>
+      </div>
+    </form>
+
+  </div>
+
+</div>

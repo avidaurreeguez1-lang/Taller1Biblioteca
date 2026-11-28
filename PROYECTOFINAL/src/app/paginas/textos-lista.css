@@ -1,0 +1,158 @@
+@import url('./usuarios-lista.css');
+
+.modal-ancha {
+  max-width: 720px;
+}
+
+.fila textarea {
+  flex: 1 1 280px;
+  padding: .4rem .5rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  font-size: 13px;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.fila input[type="date"],
+.fila input[type="file"] {
+  flex: 1 1 180px;
+  padding: .4rem .5rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.estado.activo { color: #15803d; }
+.estado.anulado { color: #b91c1c; }
+
+.bloque-lista {
+  border-top: 1px dashed #e2e8f0;
+  margin-top: .75rem;
+  padding-top: .6rem;
+}
+
+.bloque-titulo {
+  display: block;
+  font-size: 13px;
+  color: #475569;
+  margin: .35rem 0;
+  font-weight: 600;
+}
+
+.tabla-interna {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #e2e8f0;
+  margin-bottom: .4rem;
+}
+
+.tabla-interna td {
+  border: 1px solid #e2e8f0;
+  padding: .25rem .4rem;
+  font-size: 12px;
+}
+
+.tabla-interna .col-boton {
+  width: 34px;
+  text-align: center;
+}
+
+.btn-agregar,
+.btn-quitar {
+  width: 26px;
+  height: 26px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.btn-agregar { color: #15803d; }
+.btn-quitar { color: #b91c1c; }
+
+.input-archivo {
+  display: block;
+  margin-top: .2rem;
+  font-size: 11px;
+  max-width: 250px;
+}
+
+.ficha p {
+  font-size: 13px;
+  margin: .35rem 0;
+  color: #334155;
+}
+
+.chip {
+  display: inline-block;
+  background: #eef2f7;
+  border-radius: 10px;
+  padding: .1rem .5rem;
+  margin: .1rem .2rem .1rem 0;
+  font-size: 12px;
+}
+
+.chip a {
+  color: #1e6bb8;
+}
+
+/* Ficha que sale solo en la impresión */
+.ficha-impresion {
+  display: none;
+}
+
+@media print {
+
+  body * {
+    visibility: hidden;
+  }
+
+  .ficha-impresion,
+  .ficha-impresion * {
+    visibility: visible;
+  }
+
+  .ficha-impresion {
+    display: block;
+    position: absolute;
+    inset: 0;
+    padding: 2cm;
+    font-family: Arial, sans-serif;
+    color: #000;
+  }
+
+  .ficha-impresion h1 {
+    margin: 0 0 1cm;
+    font-size: 18px;
+    text-align: center;
+  }
+
+  .ficha-impresion table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .ficha-impresion th,
+  .ficha-impresion td {
+    border: 1px solid #333;
+    padding: .4cm .5cm;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .ficha-impresion th {
+    width: 4cm;
+    background: #eee;
+  }
+
+  .pie-impresion {
+    margin-top: 1.5cm;
+    font-size: 11px;
+    text-align: center;
+    color: #444;
+  }
+}

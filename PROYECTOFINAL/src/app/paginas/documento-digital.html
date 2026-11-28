@@ -1,0 +1,23 @@
+<section class="visor">
+  <h1>Documento Digital</h1>
+
+  @if (cargando()) { <p class="aviso">Cargando documento...</p> }
+  @if (error()) { <p class="aviso error">{{ error() }}</p> }
+
+  @if (detalle(); as d) {
+    <div class="visor-datos">
+      <span><strong>Título:</strong> {{ d.titulo }}</span>
+      @if (autores(d)) { <span><strong>Autor(es):</strong> {{ autores(d) }}</span> }
+      @if (d.area?.nombre || d.area) { <span><strong>Área:</strong> {{ d.area?.nombre || d.area }}</span> }
+      @if (d.editorial?.nombre || d.editorial) { <span><strong>Editorial:</strong> {{ d.editorial?.nombre || d.editorial }}</span> }
+    </div>
+
+    @if (urlSegura(); as url) {
+      <iframe class="visor-frame" [src]="url" title="Visor de documento digital"></iframe>
+    } @else {
+      <p class="sin-docum">Este ejemplar no tiene un documento digital cargado.</p>
+    }
+  }
+
+  <a class="volver" routerLink="/busqueda">Volver a la búsqueda</a>
+</section>

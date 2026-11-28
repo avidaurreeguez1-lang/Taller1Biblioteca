@@ -1,0 +1,9 @@
+.inicio {
+  max-width: 760px;
+}
+
+.inicio h1 {
+  margin: 0 0 1rem;
+  font-size: 1.6rem;
+  color: #17324d;
+}

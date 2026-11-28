@@ -1,0 +1,146 @@
+<fieldset class="gestion">
+
+  <legend class="titulo">Gestión Autores :</legend>
+
+  <div class="filtros">
+    <div class="campo campo-filtro">
+      <label class="etiqueta" for="filtro">Filtro:</label>
+      <input id="filtro" type="text" class="filtro-texto"
+        placeholder="Nombre + Apellido Paterno + Apellido Materno" name="filtro"
+        [(ngModel)]="filtro" (keyup.enter)="filtrar()">
+    </div>
+
+    <div class="lado-derecho">
+      <button type="button" class="btn-nuevo" (click)="nuevo()">
+        <img src="/img/añadir.png" alt="Adicionar" class="icono-btn"> Nuevo Autor
+      </button>
+      <span class="radios">
+        <label><input type="radio" name="estado" [checked]="estado === 1" (change)="cambiarEstado(1)"> Activos</label>
+        <label><input type="radio" name="estado" [checked]="estado === 0" (change)="cambiarEstado(0)"> Bajas</label>
+        <label><input type="radio" name="estado" [checked]="estado === null" (change)="cambiarEstado(null)"> Todos</label>
+      </span>
+    </div>
+  </div>
+
+  <p class="aviso ok" *ngIf="mensaje">{{ mensaje }}</p>
+  <p class="aviso error" *ngIf="error">{{ error }}</p>
+  <p class="aviso" *ngIf="cargando">Cargando...</p>
+
+  <div class="tabla-wrap">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Apellidos y Nombres</th>
+          <th>Género</th>
+          <th class="col-estado">Estado</th>
+          <th class="col-accion" title="Modificar">M</th>
+          <th class="col-accion" title="Eliminar">B</th>
+          <th class="col-accion" title="Ver e imprimir">V</th>
+          <th class="col-accion" title="Habilitar">H</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let a of filas">
+          <td>{{ nombreCompleto(a) }}</td>
+          <td>{{ a.genero === 'F' ? 'Femenino' : a.genero === 'M' ? 'Masculino' : '-' }}</td>
+          <td class="col-estado">
+            <img class="icono-estado" [src]="a.estado === 1 ? '/img/check.png' : '/img/nocheck.jpg'"
+              [title]="a.estado === 1 ? 'Activo' : 'Dado de baja'" [alt]="a.estado === 1 ? 'Activo' : 'Dado de baja'">
+          </td>
+          <td class="col-accion">
+            <button type="button" (click)="modificar(a)" title="Modificar"><img src="/img/modificar.png" alt="Modificar"></button>
+          </td>
+          <td class="col-accion">
+            <button *ngIf="a.estado !== 0" type="button" (click)="eliminar(a)" title="Eliminar"><img src="/img/eliminar.png" alt="Eliminar"></button>
+          </td>
+          <td class="col-accion">
+            <button type="button" (click)="ver(a)" title="Ver e imprimir datos"><img src="/img/impresora.png" alt="Ver e imprimir"></button>
+          </td>
+          <td class="col-accion">
+            <button *ngIf="a.estado === 0 && estado === 0" type="button" (click)="habilitar(a)" title="Habilitar"><img src="/img/habilitar.png" alt="Habilitar"></button>
+          </td>
+        </tr>
+        <tr *ngIf="!cargando && filas.length === 0">
+          <td colspan="7" class="sin-resultados">No hay registros para mostrar</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="paginador">
+    <button type="button" (click)="irA(pagina - 1)" [disabled]="pagina <= 1">&lt;&lt;</button>
+    <button type="button" *ngFor="let pg of paginas" (click)="irA(pg)" [class.activo]="pg === pagina">{{ pg }}</button>
+    <button type="button" (click)="irA(pagina + 1)" [disabled]="pagina >= totalPaginas">&gt;&gt;</button>
+    <span class="total">Total: {{ total }}</span>
+  </div>
+
+  <div class="modal-backdrop" *ngIf="modal" (click)="cerrar()"></div>
+  <div class="modal" *ngIf="modal">
+    <div class="modal-caja">
+      <h3>{{ editando ? 'Modificar Datos del Autor' : 'Adicionar Nuevo Autor' }}</h3>
+
+      <div class="fila">
+        <label>Nombre:</label>
+        <input type="text" name="nombre" maxlength="60" [(ngModel)]="form.nombre">
+      </div>
+      <div class="fila">
+        <label>Ap. Paterno:</label>
+        <input type="text" name="ap" maxlength="40" [(ngModel)]="form.ap">
+      </div>
+      <div class="fila">
+        <label>Ap. Materno:</label>
+        <input type="text" name="am" maxlength="40" [(ngModel)]="form.am">
+      </div>
+      <div class="fila">
+        <label>Género:</label>
+        <span class="grupo">
+          <label><input type="radio" name="genero" value="M" [(ngModel)]="form.genero"> Masculino</label>
+          <label><input type="radio" name="genero" value="F" [(ngModel)]="form.genero"> Femenino</label>
+        </span>
+      </div>
+
+      <p class="error" *ngIf="formError">{{ formError }}</p>
+      <div class="modal-pie centrado">
+        <button type="button" class="btn-guardar" (click)="guardar()">{{ editando ? 'Modificar' : 'Guardar' }}</button>
+        <button type="button" class="btn-cancelar" (click)="cerrar()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" *ngIf="modalDetalle" (click)="cerrarDetalle()"></div>
+  <div class="modal" *ngIf="modalDetalle">
+    <div class="modal-caja" *ngIf="detalle">
+      <h3>Datos del Autor</h3>
+      <div class="fila"><label>Nombre</label><span>{{ detalle.nombre }}</span></div>
+      <div class="fila"><label>Ap. Paterno</label><span>{{ detalle.ap || '-' }}</span></div>
+      <div class="fila"><label>Ap. Materno</label><span>{{ detalle.am || '-' }}</span></div>
+      <div class="fila"><label>Género</label><span>{{ detalle.genero === 'F' ? 'Femenino' : detalle.genero === 'M' ? 'Masculino' : '-' }}</span></div>
+      <div class="fila"><label>Estado</label><span>{{ detalle.estado === 1 ? 'Activo' : 'Dado de baja' }}</span></div>
+      <div class="modal-pie">
+        <button type="button" class="btn-cancelar" (click)="cerrarDetalle()">Cerrar</button>
+        <button type="button" class="btn-guardar" (click)="imprimir()">Imprimir</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ficha-impresion" *ngIf="detalle && modalDetalle">
+    <h1>Datos del Autor</h1>
+    <table>
+      <tr><th>Nombre</th><td>{{ detalle.nombre }}</td></tr>
+      <tr><th>Ap. Paterno</th><td>{{ detalle.ap || '-' }}</td></tr>
+      <tr><th>Ap. Materno</th><td>{{ detalle.am || '-' }}</td></tr>
+      <tr><th>Género</th><td>{{ detalle.genero === 'F' ? 'Femenino' : detalle.genero === 'M' ? 'Masculino' : '-' }}</td></tr>
+      <tr><th>Estado</th><td>{{ detalle.estado === 1 ? 'Activo' : 'Dado de baja' }}</td></tr>
+    </table>
+    <p class="pie-impresion">Sistema de Control e Inventario Bibliotecario - {{ fechaImpresion }}</p>
+  </div>
+
+  <app-dialogo-confirmacion
+    [visible]="dialogoVisible"
+    [titulo]="dialogoTitulo"
+    [mensaje]="dialogoMensaje"
+    (confirmado)="aceptarDialogo()"
+    (cancelado)="cancelarDialogo()">
+  </app-dialogo-confirmacion>
+
+</fieldset>

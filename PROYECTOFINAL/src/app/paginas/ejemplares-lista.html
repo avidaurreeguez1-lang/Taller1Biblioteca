@@ -1,0 +1,169 @@
+<fieldset class="gestion">
+
+  <legend class="titulo">Gestión Ejemplares :</legend>
+
+  @if (mensaje()) { <p class="aviso ok">{{ mensaje() }}</p> }
+  @if (error()) { <p class="aviso error">{{ error() }}</p> }
+
+  <!-- Textos: se elige uno con el radio button -->
+  <fieldset class="sub-seccion">
+    <legend>1. Seleccione el texto</legend>
+    <div class="filtros">
+      <div class="campo campo-filtro">
+        <label class="etiqueta" for="filtroTexto">Filtro:</label>
+        <input id="filtroTexto" type="text" class="filtro-texto" placeholder="Título del texto"
+          name="filtroTexto" [ngModel]="filtroTexto()" (ngModelChange)="filtroTexto.set($event)"
+          (keyup.enter)="filtrarTextos()">
+      </div>
+      <div class="lado-derecho">
+        <button type="button" class="btn-nuevo" [disabled]="!textoSel()" (click)="nuevo()">+ Nuevo Ejemplar</button>
+      </div>
+    </div>
+
+    <div class="tabla-wrap">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th class="col-radio"></th>
+            <th>Código</th>
+            <th>Título</th>
+            <th>Área</th>
+            <th>Editorial</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of textos(); track t.codt) {
+            <tr [class.seleccionada]="textoSel()?.codt === t.codt">
+              <td class="col-radio">
+                <input type="radio" name="texto" [checked]="textoSel()?.codt === t.codt"
+                       (change)="seleccionarTexto(t)" [attr.aria-label]="'Elegir ' + t.titulo">
+              </td>
+              <td>{{ t.codt }}</td>
+              <td>{{ t.titulo }}</td>
+              <td>{{ t.area }}</td>
+              <td>{{ t.editorial }}</td>
+            </tr>
+          }
+          @if (textos().length === 0) {
+            <tr><td colspan="5" class="sin-resultados">No hay textos para mostrar</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="paginador">
+      <button type="button" (click)="irATexto(paginaTextos() - 1)" [disabled]="paginaTextos() <= 1">&lt;&lt;</button>
+      @for (pg of paginasTextos(); track pg) {
+        <button type="button" (click)="irATexto(pg)" [class.activo]="pg === paginaTextos()">{{ pg }}</button>
+      }
+      <button type="button" (click)="irATexto(paginaTextos() + 1)" [disabled]="paginaTextos() >= totalPaginasTextos()">&gt;&gt;</button>
+      <span class="total">Total: {{ totalTextos() }}</span>
+    </div>
+  </fieldset>
+
+  <!-- Ejemplares del texto elegido -->
+  <fieldset class="sub-seccion">
+    <legend>2. Ejemplares de {{ textoSel()?.titulo || '—' }}</legend>
+    <div class="filtros">
+      <div class="campo">
+        <label class="etiqueta">Estado:</label>
+        <select [ngModel]="estado() === null ? '' : String(estado())" (ngModelChange)="cambiarEstado($event)">
+          <option value="1">Activos</option>
+          <option value="0">Bajas</option>
+          <option value="">Todos</option>
+        </select>
+      </div>
+      @if (cargando()) { <span class="aviso">Cargando...</span> }
+    </div>
+
+    <div class="tabla-wrap">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Disponibilidad</th>
+            <th class="col-estado">Estado</th>
+            <th class="col-accion" title="Modificar">M</th>
+            <th class="col-accion" title="Eliminar">B</th>
+            <th class="col-accion" title="Habilitar">H</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (f of filas(); track f.codinv) {
+            <tr>
+              <td>{{ f.codinv }}</td>
+              <td>
+                <span class="disponible" [class.prestado]="f.disponible === '0'">
+                  {{ f.disponible === 'L' ? 'Disponible' : 'Prestado' }}
+                </span>
+              </td>
+              <td class="col-estado">
+                <span class="estado" [class.activo]="f.estado === 1" [class.anulado]="f.estado === 0"
+                      [title]="f.estado === 1 ? 'Activo' : 'Anulado'">
+                  {{ f.estado === 1 ? '👍' : '👎' }}
+                </span>
+              </td>
+              <td class="col-accion">
+                <button type="button" (click)="modificar(f)" title="Modificar"><img src="/img/modificar.png" alt="Modificar"></button>
+              </td>
+              <td class="col-accion">
+                @if (f.estado !== 0) {
+                  <button type="button" (click)="eliminar(f)" title="Eliminar"><img src="/img/eliminar.png" alt="Eliminar"></button>
+                }
+              </td>
+              <td class="col-accion">
+                @if (f.estado === 0 && estado() === 0) {
+                  <button type="button" (click)="habilitar(f)" title="Habilitar"><img src="/img/habilitar.png" alt="Habilitar"></button>
+                }
+              </td>
+            </tr>
+          }
+          @if (!cargando() && filas().length === 0) {
+            <tr><td colspan="6" class="sin-resultados">Seleccione un texto para ver sus ejemplares</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="paginador">
+      <button type="button" (click)="irA(pagina() - 1)" [disabled]="pagina() <= 1">&lt;&lt;</button>
+      @for (pg of paginas(); track pg) {
+        <button type="button" (click)="irA(pg)" [class.activo]="pg === pagina()">{{ pg }}</button>
+      }
+      <button type="button" (click)="irA(pagina() + 1)" [disabled]="pagina() >= totalPaginas()">&gt;&gt;</button>
+      <span class="total">Total: {{ total() }}</span>
+    </div>
+  </fieldset>
+
+  @if (modal()) {
+    <div class="modal-backdrop" (click)="cerrar()"></div>
+    <div class="modal">
+      <div class="modal-caja">
+        <h3>{{ editando() ? 'Modificar Ejemplar' : 'Nuevo Ejemplar' }}</h3>
+        <div class="fila">
+          <label>Nro. inventario:</label>
+          <input type="number" name="codinv" min="1" [ngModel]="form().codinv ?? ''"
+                 (ngModelChange)="setCodinv($event)">
+        </div>
+        <div class="fila">
+          <label>Texto:</label>
+          <input type="text" readonly [value]="textoSel()?.titulo || ''">
+        </div>
+        @if (formError()) { <p class="aviso error">{{ formError() }}</p> }
+        <div class="modal-pie centrado">
+          <button type="button" class="btn-guardar" (click)="guardar()">{{ editando() ? 'Modificar' : 'Guardar' }}</button>
+          <button type="button" class="btn-cancelar" (click)="cerrar()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <app-dialogo-confirmacion
+    [visible]="dialogoVisible()"
+    [titulo]="dialogoTitulo()"
+    [mensaje]="dialogoMensaje()"
+    (confirmado)="aceptarDialogo()"
+    (cancelado)="cancelarDialogo()">
+  </app-dialogo-confirmacion>
+
+</fieldset>

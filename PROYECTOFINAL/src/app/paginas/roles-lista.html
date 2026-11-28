@@ -1,0 +1,109 @@
+<fieldset class="gestion">
+  <legend class="titulo">Gestión Roles :</legend>
+
+  <div class="filtros">
+    <div class="campo campo-filtro">
+      <label class="etiqueta" for="filtroRol">Filtro:</label>
+      <input id="filtroRol" type="text" class="filtro-texto" placeholder="Nombre del rol"
+        [ngModel]="filtro()" (ngModelChange)="filtro.set($event)" (keyup.enter)="filtrar()">
+    </div>
+    <div class="lado-derecho">
+      <button type="button" class="btn-nuevo" (click)="nuevo()">+ Nuevo Rol</button>
+      <span class="radios">
+        <label><input type="radio" name="estadoRol" [checked]="estado() === 1" (change)="cambiarEstado(1)"> Activos</label>
+        <label><input type="radio" name="estadoRol" [checked]="estado() === 0" (change)="cambiarEstado(0)"> Bajas</label>
+        <label><input type="radio" name="estadoRol" [checked]="estado() === null" (change)="cambiarEstado(null)"> Todos</label>
+      </span>
+    </div>
+  </div>
+
+  @if (mensaje()) { <p class="aviso ok">{{ mensaje() }}</p> }
+  @if (error()) { <p class="aviso error">{{ error() }}</p> }
+  @if (cargando()) { <p class="aviso">Cargando...</p> }
+
+  <div class="tabla-wrap">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Nombre del Rol</th>
+          <th class="col-estado">Estado</th>
+          <th class="col-accion" title="Modificar">M</th>
+          <th class="col-accion" title="Eliminar">B</th>
+          <th class="col-accion" title="Habilitar">H</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (f of filas(); track f.codr) {
+          <tr>
+            <td>{{ f.nombre }}</td>
+            <td class="col-estado">
+              <span class="estado" [title]="f.estado === 1 ? 'Activo' : 'Anulado'">
+                {{ f.estado === 1 ? '👍' : '👎' }}
+              </span>
+            </td>
+            @if (!esProtegido(f)) {
+              <td class="col-accion">
+                <button type="button" (click)="modificar(f)" title="Modificar"><img src="/img/modificar.png" alt="Modificar"></button>
+              </td>
+              <td class="col-accion">
+                @if (f.estado !== 0) {
+                  <button type="button" (click)="eliminar(f)" title="Eliminar"><img src="/img/eliminar.png" alt="Eliminar"></button>
+                }
+              </td>
+              <td class="col-accion">
+                @if (f.estado === 0 && estado() === 0) {
+                  <button type="button" (click)="habilitar(f)" title="Habilitar"><img src="/img/habilitar.png" alt="Habilitar"></button>
+                }
+              </td>
+            } @else {
+              <td class="col-accion"></td>
+              <td class="col-accion"></td>
+              <td class="col-accion"></td>
+            }
+          </tr>
+        }
+        @if (!cargando() && filas().length === 0) {
+          <tr><td colspan="5" class="sin-resultados">No hay registros para mostrar</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="paginador">
+    <button type="button" (click)="irA(pagina() - 1)" [disabled]="pagina() <= 1">&lt;&lt;</button>
+    @for (pg of paginas(); track pg) {
+      <button type="button" (click)="irA(pg)" [class.activo]="pg === pagina()">{{ pg }}</button>
+    }
+    <button type="button" (click)="irA(pagina() + 1)" [disabled]="pagina() >= totalPaginas()">&gt;&gt;</button>
+    <span class="total">Total: {{ total() }}</span>
+  </div>
+
+  @if (modal()) {
+    <div class="modal-backdrop" (click)="cerrar()"></div>
+    <div class="modal">
+      <div class="modal-caja">
+        <h3>{{ editando() ? 'Modificar Rol' : 'Nuevo Rol' }}</h3>
+        <div class="fila">
+          <label for="nombreRol">Nombre del Rol:</label>
+          <input id="nombreRol" type="text" maxlength="40"
+            [ngModel]="formNombre()" (ngModelChange)="formNombre.set($event)">
+        </div>
+        @if (formError()) { <p class="error">{{ formError() }}</p> }
+        <div class="modal-pie">
+          <button type="button" class="btn-guardar" (click)="guardar()">
+            {{ editando() ? 'Modificar' : 'Guardar' }}
+          </button>
+          <button type="button" class="btn-cancelar" (click)="cerrar()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <app-dialogo-confirmacion
+    [visible]="dialogoVisible()"
+    [titulo]="dialogoTitulo()"
+    [mensaje]="dialogoMensaje()"
+    (confirmado)="aceptarDialogo()"
+    (cancelado)="cancelarDialogo()">
+  </app-dialogo-confirmacion>
+</fieldset>

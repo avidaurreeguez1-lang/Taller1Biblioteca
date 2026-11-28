@@ -1,0 +1,170 @@
+<fieldset class="gestion">
+
+  <legend class="titulo">Mis Préstamos :</legend>
+
+  <div class="filtros">
+    <div class="campo">
+      <label class="etiqueta" for="desde">Desde:</label>
+      <input id="desde" type="date" [ngModel]="fechaIni()" (ngModelChange)="fechaIni.set($event)" (change)="filtrar()">
+    </div>
+    <div class="campo">
+      <label class="etiqueta" for="hasta">Hasta:</label>
+      <input id="hasta" type="date" [ngModel]="fechaFin()" (ngModelChange)="fechaFin.set($event)" (change)="filtrar()">
+    </div>
+    <div class="campo">
+      <label class="etiqueta">Estado:</label>
+      <select [ngModel]="estado() === null ? '' : String(estado())" (ngModelChange)="cambiarEstado($event)">
+        <option value="1">Activos</option>
+        <option value="0">Bajas</option>
+        <option value="">Todos</option>
+      </select>
+    </div>
+    <div class="lado-derecho">
+      <span class="aviso-usuario">Solo se muestran sus préstamos</span>
+    </div>
+  </div>
+
+  @if (mensaje()) { <p class="aviso ok">{{ mensaje() }}</p> }
+  @if (error()) { <p class="aviso error">{{ error() }}</p> }
+  @if (cargando()) { <p class="aviso">Cargando...</p> }
+
+  <div class="tabla-wrap">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th class="col-radio"></th>
+          <th>Código</th>
+          <th>Fecha</th>
+          <th>Inicio</th>
+          <th>Fin</th>
+          <th>Tipo</th>
+          <th class="col-estado">Estado</th>
+          <th class="col-accion" title="Ver comprobante">V</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (f of filas(); track f.codp) {
+          <tr [class.seleccionada]="codpSel() === f.codp">
+            <td class="col-radio">
+              <input type="radio" name="miprestamo" [checked]="codpSel() === f.codp"
+                     (change)="seleccionar(f)" [attr.aria-label]="'Ver préstamo ' + f.codp">
+            </td>
+            <td>{{ f.codp }}</td>
+            <td>{{ f.fecha | date:'dd-MM-yyyy' }}</td>
+            <td>{{ f.fini | date:'dd-MM-yyyy' }}</td>
+            <td>{{ f.ffin | date:'dd-MM-yyyy' }}</td>
+            <td>{{ f.tipo || (f.tipopres === 2 ? 'Domicilio' : 'Sala') }}</td>
+            <td class="col-estado">
+              <span class="estado" [class.activo]="f.estado === 1" [class.anulado]="f.estado === 0"
+                    [title]="f.estado === 1 ? 'Activo' : 'Anulado'">
+                {{ f.estado === 1 ? '👍' : '👎' }}
+              </span>
+            </td>
+            <td class="col-accion">
+              <button type="button" (click)="ver(f)" title="Ver e imprimir comprobante"><img src="/img/impresora.png" alt="Comprobante"></button>
+            </td>
+          </tr>
+        }
+        @if (!cargando() && filas().length === 0) {
+          <tr><td colspan="8" class="sin-resultados">No hay registros para mostrar</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="paginador">
+    <button type="button" (click)="irA(pagina() - 1)" [disabled]="pagina() <= 1">&lt;&lt;</button>
+    @for (pg of paginas(); track pg) {
+      <button type="button" (click)="irA(pg)" [class.activo]="pg === pagina()">{{ pg }}</button>
+    }
+    <button type="button" (click)="irA(pagina() + 1)" [disabled]="pagina() >= totalPaginas()">&gt;&gt;</button>
+    <span class="total">Total: {{ total() }}</span>
+  </div>
+
+  <!-- Detalle del préstamo seleccionado -->
+  @if (codpSel() !== null) {
+    <fieldset class="detalle">
+      <legend>Detalle del préstamo #{{ codpSel() }}</legend>
+      @if (filaSel(); as s) {
+        <div class="datos-detalle">
+          <span><strong>Fecha:</strong> {{ s.fecha | date:'dd-MM-yyyy' }}</span>
+          <span><strong>Inicio:</strong> {{ s.fini | date:'dd-MM-yyyy' }}</span>
+          <span><strong>Fin:</strong> {{ s.ffin | date:'dd-MM-yyyy' }}</span>
+          <span><strong>Tipo:</strong> {{ s.tipo || (s.tipopres === 2 ? 'Domicilio' : 'Sala') }}</span>
+          <button type="button" class="btn-mini" (click)="verSel()">Ver comprobante</button>
+        </div>
+        <table class="tabla tabla-detalle">
+          <thead>
+            <tr><th>Código</th><th>Título</th><th>Situación</th><th>Fecha devolución</th></tr>
+          </thead>
+          <tbody>
+            @for (e of detalle(); track $index) {
+              <tr>
+                <td>{{ e.codinv }}</td>
+                <td>{{ e.titulo || '—' }}</td>
+                <td class="situacion">
+                  {{ estaDevuelto(e) ? '📗 👍 Devuelto' : '📕 👎 Prestado' }}
+                </td>
+                <td>{{ (e.fechadev | date:'dd-MM-yyyy') || '—' }}</td>
+              </tr>
+            }
+            @if (detalle().length === 0) {
+              <tr><td colspan="4" class="sin-resultados">Sin ejemplares</td></tr>
+            }
+          </tbody>
+        </table>
+      }
+    </fieldset>
+  }
+
+  <!-- Comprobante imprimible -->
+  @if (modalComprobante()) {
+    <div class="modal-backdrop" (click)="cerrarComprobante()"></div>
+    <div class="modal">
+      <div class="modal-caja">
+        @if (filaSel(); as s) {
+          <h3>Comprobante de préstamo #{{ s.codp }}</h3>
+          <div class="ficha">
+            <p><strong>Público:</strong> {{ s.persona || 'Público' }}</p>
+            <p><strong>CI:</strong> {{ s.ci }}</p>
+            <p><strong>Fecha:</strong> {{ s.fecha | date:'dd-MM-yyyy' }} &nbsp; <strong>Inicio:</strong> {{ s.fini | date:'dd-MM-yyyy' }} &nbsp; <strong>Fin:</strong> {{ s.ffin | date:'dd-MM-yyyy' }}</p>
+            <p><strong>Tipo:</strong> {{ s.tipo || (s.tipopres === 2 ? 'Domicilio' : 'Sala') }}</p>
+            <p><strong>Ejemplares:</strong></p>
+            <ul>
+              @for (e of comprobante(); track $index) {
+                <li>{{ e.codinv }} — {{ e.titulo || '—' }} {{ estaDevuelto(e) ? '📗 👍' : '📕 👎' }}</li>
+              }
+            </ul>
+          </div>
+          <div class="modal-pie centrado">
+            <button type="button" class="btn-guardar" (click)="imprimir()">Imprimir</button>
+            <button type="button" class="btn-cancelar" (click)="cerrarComprobante()">Cerrar</button>
+          </div>
+        }
+      </div>
+    </div>
+    @if (filaSel(); as s) {
+      <div class="comprobante-impresion">
+        <h1>Comprobante de Préstamo #{{ s.codp }}</h1>
+        <table>
+          <tr><th>Público</th><td>{{ s.persona || 'Público' }}</td></tr>
+          <tr><th>CI</th><td>{{ s.ci }}</td></tr>
+          <tr><th>Fecha</th><td>{{ s.fecha | date:'dd-MM-yyyy' }}</td></tr>
+          <tr><th>Fecha inicio</th><td>{{ s.fini | date:'dd-MM-yyyy' }}</td></tr>
+          <tr><th>Fecha fin</th><td>{{ s.ffin | date:'dd-MM-yyyy' }}</td></tr>
+          <tr><th>Tipo</th><td>{{ s.tipo || (s.tipopres === 2 ? 'Domicilio' : 'Sala') }}</td></tr>
+          <tr>
+            <th>Ejemplares</th>
+            <td>
+              @for (e of comprobante(); track $index) {
+                <div>{{ e.codinv }} — {{ e.titulo || '—' }} — {{ estaDevuelto(e) ? 'Devuelto' : 'Prestado' }}</div>
+              }
+            </td>
+          </tr>
+        </table>
+        <p class="pie-impresion">Sistema de Control e Inventario Bibliotecario — {{ fechaImpresion() }}</p>
+      </div>
+    }
+  }
+
+</fieldset>

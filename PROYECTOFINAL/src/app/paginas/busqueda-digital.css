@@ -1,0 +1,40 @@
+/* Estilos compartidos en ./admin.css */
+
+/* Visor B-20.1 embebido en la pestaña de búsqueda (sin pestaña propia). */
+.visor-en-busqueda {
+  margin: 1rem 0 1.25rem;
+  padding: .9rem 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.visor-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  margin-bottom: .6rem;
+}
+
+.visor-cabecera h2 {
+  margin: 0;
+  font-size: 16px;
+  color: #17324d;
+}
+
+.visor-cerrar {
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  padding: .3rem .6rem;
+  background: #f1f5f9;
+  color: #334155;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.visor-cerrar:hover { background: #e2e8f0; }
+
+.visor-en-busqueda .visor-frame { height: 60vh; min-height: 360px; }
+
+.visor-en-busqueda .visor-datos { margin-bottom: .6rem; }

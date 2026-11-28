@@ -1,0 +1,111 @@
+@import url('./textos-lista.css');
+
+.col-radio {
+  width: 38px;
+  text-align: center;
+}
+
+.tabla tr.seleccionada {
+  background: #eff6ff;
+}
+
+.detalle {
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  margin-top: 1rem;
+  padding: .75rem;
+  min-width: 0;
+}
+
+.detalle legend {
+  color: #17324D;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0 .35rem;
+}
+
+.datos-detalle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  align-items: center;
+  font-size: 13px;
+  margin-bottom: .6rem;
+}
+
+.tabla-detalle {
+  margin-top: .25rem;
+}
+
+.situacion {
+  white-space: nowrap;
+}
+
+.btn-mini {
+  padding: .3rem .6rem;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.btn-mini:hover {
+  background: #e2e8f0;
+}
+
+.comprobante-impresion {
+  display: none;
+}
+
+@media print {
+
+  body * {
+    visibility: hidden;
+  }
+
+  .comprobante-impresion,
+  .comprobante-impresion * {
+    visibility: visible;
+  }
+
+  .comprobante-impresion {
+    display: block;
+    position: absolute;
+    inset: 0;
+    padding: 2cm;
+    font-family: Arial, sans-serif;
+    color: #000;
+  }
+
+  .comprobante-impresion h1 {
+    margin: 0 0 1cm;
+    font-size: 18px;
+    text-align: center;
+  }
+
+  .comprobante-impresion table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .comprobante-impresion th,
+  .comprobante-impresion td {
+    border: 1px solid #333;
+    padding: .4cm .5cm;
+    text-align: left;
+  }
+
+  .comprobante-impresion th {
+    width: 4cm;
+    background: #eee;
+  }
+
+  .pie-impresion {
+    margin-top: 1.5cm;
+    font-size: 11px;
+    text-align: center;
+    color: #444;
+  }
+}

@@ -1,0 +1,114 @@
+<section class="buscador">
+  <h1>Ejemplares digitales</h1>
+
+  <div class="filtros">
+    <div class="campo">
+      <label class="etiqueta" for="busTitulo">Título:</label>
+      <input id="busTitulo" type="text" placeholder="Título del documento"
+        [ngModel]="titulo()" (ngModelChange)="titulo.set($event)" (keyup.enter)="buscar()">
+    </div>
+    <div class="campo">
+      <label class="etiqueta" for="busAutor">Autor:</label>
+      <input id="busAutor" type="text" placeholder="Nombre del autor"
+        [ngModel]="autor()" (ngModelChange)="autor.set($event)" (keyup.enter)="buscar()">
+    </div>
+    <div class="campo">
+      <label class="etiqueta" for="busArea">Área:</label>
+      <select id="busArea" [disabled]="cargandoFiltros()"
+        [ngModel]="area()" (ngModelChange)="area.set($event)">
+        <option value="">Todas las áreas</option>
+        @for (nombre of filtros().areas; track nombre) {
+          <option [value]="nombre">{{ nombre }}</option>
+        }
+      </select>
+    </div>
+    <div class="campo">
+      <label class="etiqueta" for="busEditorial">Editorial:</label>
+      <select id="busEditorial" [disabled]="cargandoFiltros()"
+        [ngModel]="editorial()" (ngModelChange)="editorial.set($event)">
+        <option value="">Todas las editoriales</option>
+        @for (nombre of filtros().editoriales; track nombre) {
+          <option [value]="nombre">{{ nombre }}</option>
+        }
+      </select>
+    </div>
+    <div class="campo">
+      <label class="etiqueta" for="busTipo">Tipo de documento:</label>
+      <select id="busTipo" [disabled]="cargandoFiltros()"
+        [ngModel]="tipo()" (ngModelChange)="tipo.set($event)">
+        <option value="">Todos los tipos</option>
+        @for (nombre of filtros().tipos; track nombre) {
+          <option [value]="nombre">{{ nombre }}</option>
+        }
+      </select>
+    </div>
+    <div class="campo">
+      <button type="button" class="btn-nuevo" (click)="buscar()">Buscar</button>
+    </div>
+  </div>
+
+  @if (mensaje()) { <p class="aviso">{{ mensaje() }}</p> }
+  @if (cargandoFiltros()) { <p class="aviso">Cargando opciones de búsqueda…</p> }
+  @if (errorFiltros()) { <p class="aviso error">{{ errorFiltros() }}</p> }
+  @if (error()) { <p class="aviso error">{{ error() }}</p> }
+  @if (cargando()) { <p class="aviso">Buscando...</p> }
+
+  @if (codigoAbierto() > 0) {
+    <section class="visor-en-busqueda" aria-label="Vista del ejemplar seleccionado">
+      <div class="visor-cabecera">
+        <h2>Ejemplar seleccionado</h2>
+        <button type="button" class="visor-cerrar" (click)="cerrarDocumento()">Cerrar visor</button>
+      </div>
+
+      @if (cargandoDoc()) { <p class="aviso">Cargando documento...</p> }
+      @if (errorDoc()) { <p class="aviso error">{{ errorDoc() }}</p> }
+
+      @if (detalle(); as d) {
+        <div class="visor-datos">
+          <span><strong>Título:</strong> {{ d.titulo }}</span>
+          @if (autores(d)) { <span><strong>Autor(es):</strong> {{ autores(d) }}</span> }
+          @if (d.area?.nombre || d.area) { <span><strong>Área:</strong> {{ d.area?.nombre || d.area }}</span> }
+          @if (d.editorial?.nombre || d.editorial) { <span><strong>Editorial:</strong> {{ d.editorial?.nombre || d.editorial }}</span> }
+          @if (d.tipos) { <span><strong>Tipo:</strong> {{ d.tipos }}</span> }
+        </div>
+        @if (d.resumen) { <p>{{ d.resumen }}</p> }
+
+        @if (urlSegura(); as url) {
+          <iframe class="visor-frame" [src]="url" title="Visor de documento digital"></iframe>
+        } @else {
+          <p class="sin-docum">Este ejemplar no tiene un documento digital cargado.</p>
+        }
+      }
+    </section>
+  }
+
+  @if (total() > 0) {
+    <p class="hint">Ejemplares encontrados: {{ total() }}</p>
+    <div class="resultados">
+      @for (f of resultados(); track f.codinv) {
+        <article class="tarjeta">
+          <strong>{{ f.titulo }}</strong>
+          <button type="button" class="ver-documento" (click)="verDocumento(f.codinv)">Ver ejemplar</button>
+          @if (!f.docum) {
+            <p class="sin-docum">Sin documento digital disponible</p>
+          }
+          <p class="meta">
+            @if (autores(f)) { <span>Autor(es): {{ autores(f) }} &nbsp;|&nbsp; </span> }
+            @if (f.area?.nombre || f.area) { <span>Área: {{ f.area?.nombre || f.area }} &nbsp;|&nbsp; </span> }
+            @if (f.editorial?.nombre || f.editorial) { <span>Editorial: {{ f.editorial?.nombre || f.editorial }} &nbsp;|&nbsp; </span> }
+            @if (f.tipo) { <span>Tipo: {{ f.tipo?.nombre || f.tipo }}</span> }
+          </p>
+        </article>
+      }
+    </div>
+
+    <div class="paginador">
+      <button type="button" (click)="irA(pagina() - 1)" [disabled]="pagina() <= 1">&lt;&lt;</button>
+      @for (pg of paginas(); track pg) {
+        <button type="button" (click)="irA(pg)" [class.activo]="pg === pagina()">{{ pg }}</button>
+      }
+      <button type="button" (click)="irA(pagina() + 1)" [disabled]="pagina() >= totalPaginas()">&gt;&gt;</button>
+      <span class="total">Total: {{ total() }}</span>
+    </div>
+  }
+</section>

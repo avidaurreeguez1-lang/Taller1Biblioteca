@@ -1,0 +1,278 @@
+<fieldset class="gestion">
+
+  <!-- Título de la sección -->
+  <legend class="titulo">Gestión Usuarios :</legend>
+
+  <!-- Filtros y opciones del listado -->
+  <div class="filtros">
+    <div class="campo campo-filtro">
+      <label class="etiqueta" for="filtro">Filtro:</label>
+      <input
+        id="filtro"
+        type="text"
+        class="filtro-texto"
+        placeholder="Nombre + Apellido Paterno + Apellido Materno"
+        name="filtro"
+        [(ngModel)]="filtro"
+        (keyup.enter)="filtrar()">
+    </div>
+
+    <div class="campo">
+      <label class="etiqueta" for="tipo">Tipo Personal:</label>
+      <select id="tipo" name="tipo" [ngModel]="tipoper ?? 'T'" (ngModelChange)="cambiarTipo($event)">
+        <option value="A">Administrativos</option>
+        <option value="P">Público</option>
+        <option value="T">Todos</option>
+      </select>
+    </div>
+
+    <div class="lado-derecho">
+      <button type="button" class="btn-nuevo" (click)="nuevo()">+ Nuevo Personal</button>
+      <span class="radios">
+        <label><input type="radio" name="estado" [checked]="estado === 1" (change)="cambiarEstado(1)"> Activos</label>
+        <label><input type="radio" name="estado" [checked]="estado === 0" (change)="cambiarEstado(0)"> Bajas</label>
+        <label><input type="radio" name="estado" [checked]="estado === null" (change)="cambiarEstado(null)"> Todos</label>
+      </span>
+    </div>
+  </div>
+
+  <!-- Avisos de resultado -->
+  <p class="aviso ok" *ngIf="mensaje">{{ mensaje }}</p>
+  <p class="aviso error" *ngIf="error">{{ error }}</p>
+  <p class="aviso" *ngIf="cargando">Cargando...</p>
+
+  <!-- Tabla de personas -->
+  <div class="tabla-wrap">
+  <table class="tabla">
+    <thead>
+      <tr>
+        <th class="col-foto">Foto</th>
+        <th>Apellidos y Nombres</th>
+        <th class="col-estado">Estado</th>
+        <th class="col-accion" title="Modificar">M</th>
+        <th class="col-accion" title="Eliminar">B</th>
+        <th class="col-accion" title="Habilitar">H</th>
+        <th class="col-accion" title="Ver">V</th>
+        <th class="col-accion" title="Acceso">K</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let p of filas">
+        <td class="col-foto">
+          <img *ngIf="p.foto; else fotoDefecto" [src]="urlFoto(p.foto)" [alt]="nombreCompleto(p)" class="foto">
+          <ng-template #fotoDefecto>
+            <span class="foto-defecto" title="Foto por defecto">👤</span>
+          </ng-template>
+        </td>
+        <td>{{ nombreCompleto(p) }}</td>
+        <td class="col-estado">
+          <span class="estado" [class.activo]="p.estado === 1" [class.anulado]="p.estado === 0"
+                [title]="p.estado === 1 ? 'Activo' : 'Anulado'">
+            {{ p.estado === 1 ? '👍' : '👎' }}
+          </span>
+        </td>
+        <td class="col-accion">
+          <button type="button" (click)="modificar(p)" title="Modificar"><img src="/img/modificar.png" alt="Modificar"></button>
+        </td>
+        <td class="col-accion">
+          <button *ngIf="p.estado !== 0" type="button" (click)="eliminar(p)" title="Eliminar"><img src="/img/eliminar.png" alt="Eliminar"></button>
+        </td>
+        <td class="col-accion">
+          <button *ngIf="p.estado === 0 && estado === 0" type="button" (click)="habilitar(p)" title="Rehabilitar"><img src="/img/habilitar.png" alt="Rehabilitar"></button>
+        </td>
+        <td class="col-accion">
+          <button type="button" (click)="ver(p)" title="Ver e imprimir datos"><img src="/img/impresora.png" alt="Ver e imprimir"></button>
+        </td>
+        <td class="col-accion">
+          <button type="button" class="candado" (click)="acceso(p)"
+                  [class.con-acceso]="tieneAcceso(p)"
+                  [title]="tieneAcceso(p) ? 'Tiene acceso' : 'Sin acceso'">
+            <img *ngIf="tieneAcceso(p)" src="/img/candado2.png" alt="Tiene acceso">
+            <img *ngIf="!tieneAcceso(p)" src="/img/candado.png" alt="Sin acceso">
+          </button>
+        </td>
+      </tr>
+      <tr *ngIf="!cargando && filas.length === 0">
+        <td colspan="8" class="sin-resultados">No hay registros para mostrar</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <!-- Paginador -->
+  <div class="paginador">
+    <button type="button" (click)="irA(pagina - 1)" [disabled]="pagina <= 1">&lt;&lt;</button>
+    <button type="button" *ngFor="let pg of paginas" (click)="irA(pg)"
+            [class.activo]="pg === pagina">{{ pg }}</button>
+    <button type="button" (click)="irA(pagina + 1)" [disabled]="pagina >= totalPaginas">&gt;&gt;</button>
+    <span class="total">Total: {{ total }}</span>
+  </div>
+
+  <!-- Ventana para registrar o modificar una persona -->
+  <div class="modal-backdrop" *ngIf="modalPersona" (click)="cerrarModal()"></div>
+  <div class="modal" *ngIf="modalPersona">
+    <div class="modal-caja">
+      <h3>{{ editando ? 'Modificar Datos de la Persona' : 'Nuevo Datos de la Persona' }}</h3>
+
+      <div class="fila">
+        <label>Cédula:</label>
+        <input type="text" inputmode="numeric" name="ci" required
+               placeholder="Ej. 10718994" [(ngModel)]="form.ci">
+      </div>
+      <div class="fila">
+        <label>Nombre:</label>
+        <input type="text" name="nombre" maxlength="60" required [(ngModel)]="form.nombre">
+      </div>
+      <div class="fila">
+        <label>Ap. Paterno:</label>
+        <input type="text" name="ap" maxlength="40" [(ngModel)]="form.ap">
+      </div>
+      <div class="fila">
+        <label>Ap. Materno:</label>
+        <input type="text" name="am" maxlength="40" [(ngModel)]="form.am">
+      </div>
+      <p class="hint">La cédula es obligatoria y única. Ingrese al menos un apellido (paterno o materno).</p>
+      <div class="fila">
+        <label>Género:</label>
+        <span class="grupo">
+          <label><input type="radio" name="genero" value="M" [(ngModel)]="form.genero"> Masculino</label>
+          <label><input type="radio" name="genero" value="F" [(ngModel)]="form.genero"> Femenino</label>
+        </span>
+      </div>
+      <div class="fila">
+        <label>Tipo Personal:</label>
+        <select name="tipoper" [(ngModel)]="form.tipoper">
+          <option value="A">Administrativos</option>
+          <option value="P">Público</option>
+        </select>
+      </div>
+
+ <div class="fila" style="display: flex; align-items: center; gap: 10px;">
+    <label style="min-width: 100px; margin-bottom: 0;">Foto:</label>
+    <div class="foto-bloque" style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0;">
+      <input type="text" class="foto-nombre" name="fotoNombre"
+             [value]="form.foto || 'Foto por defecto'" readonly style="flex: 1; min-width: 0;">
+      <input type="file" #inputFoto accept="image/*" hidden (change)="seleccionarFoto($event)">
+      <button type="button" class="btn-examinar" (click)="inputFoto.click()" style="flex-shrink: 0;">Browser</button>
+    </div>
+  </div>
+
+            <!-- Teléfonos de la persona -->
+      <table class="tabla-telefonos">
+        <thead>
+          <tr><th>Número Telefónico</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let tel of listaTelefonos; let i = index; trackBy: trackByIndex">
+            <td>
+              <input type="text"
+                     class="input-telefono"
+                     placeholder="70111111"
+                     name="telefono{{ i }}"
+                     inputmode="numeric"
+                     maxlength="8"
+                     [(ngModel)]="listaTelefonos[i]">
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <button type="button" class="btn-mas" (click)="agregarTelefono()" title="Agregar teléfono">+</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p class="error" *ngIf="formError">{{ formError }}</p>
+
+      <div class="modal-pie centrado">
+        <button type="button" class="btn-guardar" (click)="guardarPersona()">
+          {{ editando ? 'Modificar' : 'Guardar' }}
+        </button>
+        <button type="button" class="btn-cancelar" (click)="cerrarModal()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ventana de datos de acceso (candado) -->
+  <div class="modal-backdrop" *ngIf="modalAcceso" (click)="cerrarModal()"></div>
+  <div class="modal" *ngIf="modalAcceso">
+    <div class="modal-caja">
+      <h3>{{ accesoEsNuevo ? 'Asignar datos de acceso' : 'Modificar datos de acceso' }}</h3>
+
+      <div class="fila">
+        <label>Nombre de Usuario</label>
+        <input type="text" name="login" maxlength="15" [(ngModel)]="formAcceso.login" [readonly]="!accesoEsNuevo">
+      </div>
+      <div class="fila">
+        <label>Password</label>
+        <input type="password" name="passwd" [(ngModel)]="formAcceso.passwd">
+      </div>
+      <div class="fila">
+        <label>Repetir Password</label>
+        <input type="password" name="passwdRepetida" [(ngModel)]="formAcceso.passwdRepetida">
+      </div>
+
+      <p class="error" *ngIf="accesoError">{{ accesoError }}</p>
+
+      <div class="modal-pie">
+        <button type="button" class="btn-cancelar" (click)="cerrarModal()">Cancelar</button>
+        <button type="button" class="btn-guardar" (click)="guardarAcceso()">
+          {{ accesoEsNuevo ? 'Asignar' : 'Modificar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ventana para ver los datos completos -->
+  <div class="modal-backdrop" *ngIf="modalDetalle" (click)="cerrarModal()"></div>
+  <div class="modal" *ngIf="modalDetalle">
+    <div class="modal-caja" *ngIf="detalle">
+      <h3>Datos de la persona</h3>
+      <div class="fila"><label>Cédula</label><span>{{ detalle.ci ?? 'No registrado' }}</span></div>
+      <div class="fila"><label>Nombre</label><span>{{ detalle.nombre }}</span></div>
+      <div class="fila"><label>Ap. Paterno</label><span>{{ detalle.ap || '-' }}</span></div>
+      <div class="fila"><label>Ap. Materno</label><span>{{ detalle.am || '-' }}</span></div>
+      <div class="fila"><label>Género</label><span>{{ detalle.genero === 'F' ? 'Femenino' : 'Masculino' }}</span></div>
+      <div class="fila">
+        <label>Tipo Personal</label>
+        <span>{{ detalle.tipoper === 'A' ? 'Administrativo' : 'Público' }}</span>
+      </div>
+      <div class="fila">
+        <label>Estado</label><span>{{ detalle.estado === 1 ? 'Activo' : 'Anulado' }}</span>
+      </div>
+      <div class="fila"><label>Teléfonos</label><span>{{ detalle.telefonos || '-' }}</span></div>
+      <div class="fila"><label>Acceso</label><span>{{ detalle.login ? 'Tiene acceso (' + detalle.login + ')' : 'Sin acceso' }}</span></div>
+      <div class="modal-pie">
+        <button type="button" class="btn-cancelar" (click)="cerrarModal()">Cerrar</button>
+        <button type="button" class="btn-guardar" (click)="imprimir()">Imprimir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ficha que sale solo en la impresión -->
+  <div class="ficha-impresion" *ngIf="detalle && modalDetalle">
+    <h1>Datos de la Persona</h1>
+    <table>
+      <tr><th>Cédula</th><td>{{ detalle.ci ?? 'No registrado' }}</td></tr>
+      <tr><th>Nombre</th><td>{{ detalle.nombre }}</td></tr>
+      <tr><th>Ap. Paterno</th><td>{{ detalle.ap || '-' }}</td></tr>
+      <tr><th>Ap. Materno</th><td>{{ detalle.am || '-' }}</td></tr>
+      <tr><th>Género</th><td>{{ detalle.genero === 'F' ? 'Femenino' : 'Masculino' }}</td></tr>
+      <tr><th>Tipo Personal</th><td>{{ detalle.tipoper === 'A' ? 'Administrativo' : 'Público' }}</td></tr>
+      <tr><th>Estado</th><td>{{ detalle.estado === 1 ? 'Activo' : 'Anulado' }}</td></tr>
+      <tr><th>Teléfonos</th><td>{{ detalle.telefonos || '-' }}</td></tr>
+      <tr><th>Acceso</th><td>{{ detalle.login ? 'Tiene acceso (' + detalle.login + ')' : 'Sin acceso' }}</td></tr>
+    </table>
+    <p class="pie-impresion">Sistema de Control e Inventario Bibliotecario — {{ fechaImpresion }}</p>
+  </div>
+
+  <!-- Diálogo de confirmación de las acciones -->
+  <app-dialogo-confirmacion
+    [visible]="dialogoVisible"
+    [titulo]="dialogoTitulo"
+    [mensaje]="dialogoMensaje"
+    (confirmado)="aceptarDialogo()"
+    (cancelado)="cancelarDialogo()">
+  </app-dialogo-confirmacion>
+
+</fieldset>

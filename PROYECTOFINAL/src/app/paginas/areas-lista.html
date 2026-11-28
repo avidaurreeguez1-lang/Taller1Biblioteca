@@ -1,0 +1,92 @@
+
+<fieldset class="gestion">
+
+  <legend class="titulo">Gestión Áreas :</legend>
+
+  <div class="filtros">
+    <div class="campo campo-filtro">
+      <label class="etiqueta" for="filtro">Filtro:</label>
+      <input id="filtro" type="text" class="filtro-texto" placeholder="Nombre del área" name="filtro"
+        [(ngModel)]="filtro" (keyup.enter)="filtrar()">
+    </div>
+
+    <div class="lado-derecho">
+      <button type="button" class="btn-nuevo" (click)="nuevo()">+ Nuevo Área</button>
+      <span class="radios">
+        <label><input type="radio" name="estado" [checked]="estado === 1" (change)="cambiarEstado(1)"> Activos</label>
+        <label><input type="radio" name="estado" [checked]="estado === 0" (change)="cambiarEstado(0)"> Bajas</label>
+        <label><input type="radio" name="estado" [checked]="estado === null" (change)="cambiarEstado(null)"> Todos</label>
+      </span>
+    </div>
+  </div>
+
+  <p class="aviso ok" *ngIf="mensaje">{{ mensaje }}</p>
+  <p class="aviso error" *ngIf="error">{{ error }}</p>
+  <p class="aviso" *ngIf="cargando">Cargando...</p>
+
+  <div class="tabla-wrap">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Nombre del Área</th>
+          <th class="col-estado">Estado</th>
+          <th class="col-accion" title="Modificar">M</th>
+          <th class="col-accion" title="Eliminar">B</th>
+          <th class="col-accion" title="Habilitar">H</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let f of filas">
+          <td>{{ f.nombre }}</td>
+          <td class="col-estado">
+            <span class="estado" [title]="f.estado === 1 ? 'Activo' : 'Anulado'">{{ f.estado === 1 ? '👍' : '👎' }}</span>
+          </td>
+          <td class="col-accion">
+            <button type="button" (click)="modificar(f)" title="Modificar"><img src="/img/modificar.png" alt="Modificar"></button>
+          </td>
+          <td class="col-accion">
+            <button *ngIf="f.estado !== 0" type="button" (click)="eliminar(f)" title="Eliminar"><img src="/img/eliminar.png" alt="Eliminar"></button>
+          </td>
+          <td class="col-accion">
+            <button *ngIf="f.estado === 0 && estado === 0" type="button" (click)="habilitar(f)" title="Habilitar"><img src="/img/habilitar.png" alt="Habilitar"></button>
+          </td>
+        </tr>
+        <tr *ngIf="!cargando && filas.length === 0">
+          <td colspan="5" class="sin-resultados">No hay registros para mostrar</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="paginador">
+    <button type="button" (click)="irA(pagina - 1)" [disabled]="pagina <= 1">&lt;&lt;</button>
+    <button type="button" *ngFor="let pg of paginas" (click)="irA(pg)" [class.activo]="pg === pagina">{{ pg }}</button>
+    <button type="button" (click)="irA(pagina + 1)" [disabled]="pagina >= totalPaginas">&gt;&gt;</button>
+    <span class="total">Total: {{ total }}</span>
+  </div>
+
+  <div class="modal-backdrop" *ngIf="modal" (click)="cerrar()"></div>
+  <div class="modal" *ngIf="modal">
+    <div class="modal-caja">
+      <h3>{{ editando ? 'Modificar Área' : 'Nuevo Área' }}</h3>
+      <div class="fila">
+        <label>Nombre del Área:</label>
+        <input type="text" name="nombre" [(ngModel)]="form.nombre" maxlength="40">
+      </div>
+      <p class="error" *ngIf="formError">{{ formError }}</p>
+      <div class="modal-pie centrado">
+        <button type="button" class="btn-guardar" (click)="guardar()">{{ editando ? 'Modificar' : 'Guardar' }}</button>
+        <button type="button" class="btn-cancelar" (click)="cerrar()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <app-dialogo-confirmacion
+    [visible]="dialogoVisible"
+    [titulo]="dialogoTitulo"
+    [mensaje]="dialogoMensaje"
+    (confirmado)="aceptarDialogo()"
+    (cancelado)="cancelarDialogo()">
+  </app-dialogo-confirmacion>
+
+</fieldset>

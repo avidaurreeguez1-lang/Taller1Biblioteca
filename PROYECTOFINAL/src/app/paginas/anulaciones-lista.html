@@ -1,0 +1,175 @@
+<fieldset class="gestion">
+
+  <legend class="titulo">Anulación de Devoluciones :</legend>
+
+  <div class="filtros">
+    <div class="campo">
+      <label class="etiqueta" for="desde">Desde:</label>
+      <input id="desde" type="date" [ngModel]="fechaIni()" (ngModelChange)="fechaIni.set($event)" (change)="filtrar()">
+    </div>
+    <div class="campo">
+      <label class="etiqueta" for="hasta">Hasta:</label>
+      <input id="hasta" type="date" [ngModel]="fechaFin()" (ngModelChange)="fechaFin.set($event)" (change)="filtrar()">
+    </div>
+    <div class="campo">
+      <label class="etiqueta">Público:</label>
+      <select [ngModel]="ci() === null ? '' : String(ci())" (ngModelChange)="cambiarCi($event)">
+        <option value="">Todos</option>
+        @for (p of personas(); track p.ci) {
+          <option [value]="p.ci">CI {{ p.ci }} — {{ p.nombre }} {{ p.ap }} {{ p.am }}</option>
+        }
+      </select>
+    </div>
+    <div class="campo">
+      <label class="etiqueta">Nro. inventario:</label>
+      <input type="number" min="1" [ngModel]="codinv() ?? ''" (ngModelChange)="cambiarCodinv($event)">
+    </div>
+    <div class="campo">
+      <label class="etiqueta">Situación:</label>
+      <select [ngModel]="situacion()" (ngModelChange)="cambiarSituacion($event)">
+        <option value="">Todas</option>
+        <option value="PRESTADO">Prestados</option>
+        <option value="DEVUELTO">Devueltos</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label class="etiqueta">Estado:</label>
+      <select [ngModel]="estado() === null ? '' : String(estado())" (ngModelChange)="cambiarEstado($event)">
+        <option value="1">Activas</option>
+        <option value="0">Bajas</option>
+        <option value="">Todas</option>
+      </select>
+    </div>
+  </div>
+
+  @if (mensaje()) { <p class="aviso ok">{{ mensaje() }}</p> }
+  @if (error()) { <p class="aviso error">{{ error() }}</p> }
+  @if (cargando()) { <p class="aviso">Cargando...</p> }
+
+  <div class="tabla-wrap">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th class="col-radio"></th>
+          <th>Código</th>
+          <th>Fecha</th>
+          <th>Préstamo</th>
+          <th>Público</th>
+          <th>CI</th>
+          <th>Ejemplares</th>
+          <th class="col-estado">Estado</th>
+          <th class="col-accion" title="Eliminar">B</th>
+          <th class="col-accion" title="Habilitar">H</th>
+          <th class="col-accion" title="Anular">A</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (f of filas(); track f.codd) {
+          <tr [class.seleccionada]="coddSel() === f.codd">
+            <td class="col-radio">
+              <input type="radio" name="devolucion" [checked]="coddSel() === f.codd"
+                     (change)="seleccionar(f)" [attr.aria-label]="'Ver devolución ' + f.codd">
+            </td>
+            <td>{{ f.codd }}</td>
+            <td>{{ f.fecha | date:'dd-MM-yyyy' }}</td>
+            <td>#{{ f.codp }}</td>
+            <td>{{ f.persona || 'Público' }}</td>
+            <td>{{ f.ci }}</td>
+            <td>{{ f.ejemplares || '—' }}</td>
+            <td class="col-estado">
+              <span class="estado" [class.activo]="f.estado === 1" [class.anulado]="f.estado === 0"
+                    [title]="f.estado === 1 ? 'Activa' : 'Anulada'">
+                {{ f.estado === 1 ? '👍' : '👎' }}
+              </span>
+            </td>
+            <td class="col-accion">
+              @if (f.estado !== 0) {
+                <button type="button" (click)="eliminar(f)" title="Eliminar"><img src="/img/eliminar.png" alt="Eliminar"></button>
+              }
+            </td>
+            <td class="col-accion">
+              @if (f.estado === 0 && estado() === 0) {
+                <button type="button" (click)="habilitar(f)" title="Habilitar"><img src="/img/habilitar.png" alt="Habilitar"></button>
+              }
+            </td>
+            <td class="col-accion">
+              @if (f.estado !== 0) {
+                <button type="button" class="btn-anular" (click)="anular(f)" title="Anular devolución">🚫</button>
+              }
+            </td>
+          </tr>
+        }
+        @if (!cargando() && filas().length === 0) {
+          <tr><td colspan="11" class="sin-resultados">No hay registros para mostrar</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="paginador">
+    <button type="button" (click)="irA(pagina() - 1)" [disabled]="pagina() <= 1">&lt;&lt;</button>
+    @for (pg of paginas(); track pg) {
+      <button type="button" (click)="irA(pg)" [class.activo]="pg === pagina()">{{ pg }}</button>
+    }
+    <button type="button" (click)="irA(pagina() + 1)" [disabled]="pagina() >= totalPaginas()">&gt;&gt;</button>
+    <span class="total">Total: {{ total() }}</span>
+  </div>
+
+  <!-- Detalle de solo lectura de la devolución elegida -->
+  @if (coddSel() !== null) {
+    <fieldset class="detalle">
+      <legend>Detalle de la devolución #{{ coddSel() }} (solo lectura)</legend>
+      @if (detalle(); as d) {
+        <div class="datos-detalle">
+          <span><strong>Préstamo:</strong> #{{ d.codp }}</span>
+          <span><strong>Público:</strong> {{ d.persona || 'Público' }}</span>
+          <span><strong>CI:</strong> {{ d.ci }}</span>
+          <span><strong>Fecha:</strong> {{ d.fecha | date:'dd-MM-yyyy' }}</span>
+          <span><strong>Responsable:</strong> {{ d.login }}</span>
+          <span><strong>Estado:</strong> {{ d.estado === 1 ? 'Activa' : 'Anulada' }}</span>
+        </div>
+      }
+      <table class="tabla tabla-detalle">
+        <thead>
+          <tr>
+            <th class="col-check">✓</th>
+            <th>Código</th>
+            <th>Título</th>
+            <th>Situación</th>
+            <th>Fecha dev.</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (e of ejemplares(); track $index) {
+            <tr>
+              <td class="col-check">
+                <input type="checkbox" [checked]="esDevuelto(e)" disabled
+                       [attr.aria-label]="'Estado de ' + e.codinv">
+              </td>
+              <td>{{ e.codinv }}</td>
+              <td>{{ e.titulo || '—' }}</td>
+              <td class="situacion">{{ esDevuelto(e) ? '📗 👍 Devuelto' : '📕 👎 Prestado' }}</td>
+              <td>{{ (e.fechadev | date:'dd-MM-yyyy') || '—' }}</td>
+            </tr>
+          }
+          @if (ejemplares().length === 0) {
+            <tr><td colspan="5" class="sin-resultados">Sin ejemplares para mostrar</td></tr>
+          }
+        </tbody>
+      </table>
+      <div class="pie-detalle">
+        <button type="button" class="btn-anular" (click)="anularSel()"
+                [disabled]="filaSel()?.estado === 0 || !filaSel()">Anular devolución</button>
+      </div>
+    </fieldset>
+  }
+
+  <app-dialogo-confirmacion
+    [visible]="dialogoVisible()"
+    [titulo]="dialogoTitulo()"
+    [mensaje]="dialogoMensaje()"
+    (confirmado)="aceptarDialogo()"
+    (cancelado)="cancelarDialogo()">
+  </app-dialogo-confirmacion>
+
+</fieldset>

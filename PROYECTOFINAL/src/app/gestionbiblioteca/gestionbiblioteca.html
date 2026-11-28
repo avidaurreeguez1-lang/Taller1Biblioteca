@@ -1,0 +1,219 @@
+<div class="pagina">
+ 
+  <!-- B-1 BARRA SUPERIOR UNICA -->
+  <div class="barra-superior">
+
+    <!-- LOGO DE LA BIBLIOTECA -->
+    <div class="configuracion">
+      <img src="img/logo.png.png" alt="Logo de Biblioteca">
+    </div>
+
+    <!-- BOTON DE MENU (solo se ve en pantallas pequeñas) -->
+    <button type="button" class="btn-menu" aria-label="Abrir menú" (click)="toggleMenu()">☰</button>
+
+    <!-- FECHA -->
+    <span class="fecha">
+      {{ fechaHoy }}
+    </span>
+
+    <!-- ROLES + ICONO DE USUARIO -->
+    <div class="usuario" (click)="$event.stopPropagation()">
+
+      <!-- ROLES DE USUARIO ACTIVO -->
+      @if (conectado && roles.length === 1) {
+        <span class="rol-activo">{{ roles[0].nombre }}</span>
+      }
+      <select aria-label="Cambiar rol"
+              name="rolSeleccionado"
+              [ngModel]="rolSeleccionado"
+              (ngModelChange)="cambiarRol($event)"
+              *ngIf="conectado && roles.length > 1">
+        <option *ngFor="let rol of roles" [ngValue]="rol.codr">{{ rol.nombre }}</option>
+      </select>
+
+      <!-- FOTO DE PERFIL SIEMPRE VISIBLE (o icono por defecto si no hay foto) -->
+       
+      <button type="button"
+              class="perfil"
+              aria-label="Menú de usuario"
+              [title]="conectado ? nombreUsuario : 'Invitado'"
+              [style.background-image]="fotoUsuario ? 'url(' + fotoUsuario + ')' : ''"
+              (click)="toggleModal()">
+        <span *ngIf="!fotoUsuario">👤</span>
+      </button>
+
+      <!-- PANEL DESPLEGABLE DEL USUARIO -->
+      <div class="modal-usuario" *ngIf="mostrarModal" (click)="$event.stopPropagation()">
+
+        <!-- FOTO DEL USUARIO (o foto por defecto) -->
+        <div class="informacion-usuario">
+          <div class="foto-usuario">
+            <div class="icono-persona"
+                 [style.background-image]="fotoUsuario ? 'url(' + fotoUsuario + ')' : ''">
+              <span *ngIf="!fotoUsuario">👤</span>
+            </div>
+          </div>
+
+          <!-- NOMBRE Y APELLIDOS, o "Invitado" si no hay sesion -->
+          <div class="datos-usuario">
+            <span class="etiqueta">{{ conectado ? 'Usuario' : 'Invitado' }}</span>
+            <span class="nombre-usuario">{{ nombreUsuario }}</span>
+          </div>
+        </div>
+
+        <!-- OPCION CAMBIAR FOTO -->
+        <button type="button"
+                class="btn-cambiar-foto"
+                (click)="abrirModalFoto()"
+                [disabled]="!conectado"
+                [title]="conectado ? 'Cambiar foto' : 'Conectarse para cambiar la foto'">
+          📷 Cambiar foto
+        </button>
+
+        <!-- BOTON Conectarse / Desconectar -->
+        <div class="parte-inferior">
+          <button type="button" class="btn-conectarse" (click)="conectar()">
+            {{ conectado ? 'Desconectar' : 'Conectarse' }}
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ESTRUCTURA INFERIOR -->
+  <div class="estructura">
+
+    <!-- FONDO OSCURO DEL MENU RESPONSIVE -->
+    <div class="fondo-menu" *ngIf="menuAbierto" (click)="toggleMenu()"></div>
+
+    <!-- COLUMNA IZQUIERDA: MENU PRINCIPAL -->
+    <div class="menu-lateral" [class.abierto]="menuAbierto">
+
+      <div class="menu-opciones">
+
+        @if (menus.length > 0) {
+          <div class="titulo-menu">MENÚ</div>
+        }
+
+        <!-- SIN ROLES DISPONIBLES -->
+        <p class="menu-aviso" *ngIf="roles.length === 0 && !cargandoMenu">
+          {{ mensajeMenu }}
+        </p>
+
+        <!-- CAJAS: una por cada menu del rol seleccionado -->
+        <div class="grupo-menu" *ngFor="let menu of menus">
+
+          <!-- CABECERA PLEGABLE DEL GRUPO -->
+          <button type="button" class="titulo-grupo"
+                  (click)="toggleGrupo(menu.codm)"
+                  [attr.aria-expanded]="grupoAbierto(menu.codm)">
+            <span class="logo-menu">{{ inicialGrupo(menu.nombre) }}</span>
+            <span class="nombre-grupo">{{ menu.nombre }}</span>
+            <span class="cantidad">{{ menu.procesos.length }}</span>
+            <span class="chevron">{{ grupoAbierto(menu.codm) ? '⌄' : '›' }}</span>
+          </button>
+
+          <!-- OPCIONES DEL GRUPO -->
+          @if (grupoAbierto(menu.codm)) {
+            <div class="opciones">
+              <a href="#" *ngFor="let opcion of menu.procesos"
+                 [class.opcion-activa]="estaActivo(opcion)"
+                 (click)="seleccionarProceso(opcion); $event.preventDefault()">
+                <span class="punto"></span>{{ opcion.nombre }}
+              </a>
+            </div>
+          }
+
+        </div>
+
+        <!-- SIN MENUS ASIGNADOS AL ROL -->
+        <p class="menu-aviso" *ngIf="roles.length > 0 && menus.length === 0 && !cargandoMenu">
+          {{ mensajeMenu }}
+        </p>
+
+      </div>
+    </div>
+
+    <!-- AREA DE CONTENIDOS -->
+    <div class="contenido">
+      <div class="area-contenidos">
+        <router-outlet></router-outlet>
+      </div>
+    </div>
+
+  </div>
+
+  <!--MODAL "Modificar Foto"-->
+  <div class="foto-backdrop" *ngIf="mostrarModalFoto" (click)="cerrarModalFoto()"></div>
+
+  <div class="foto-modal" *ngIf="mostrarModalFoto">
+    <div class="foto-modal-caja">
+
+      <!-- TITULO -->
+      <div class="foto-modal-titulo">
+        Modificar Foto..
+      </div>
+
+      <div class="foto-contenido">
+
+        <!-- caja con nombre del archivo-->
+        <div class="fila-foto">
+
+          <label for="nombreFoto">Nueva Foto:</label>
+
+          <!-- Caja que muestra el nombre del archivo elegido -->
+          <input
+            id="nombreFoto"
+            type="text"
+            class="foto-nombre"
+            readonly
+            [value]="campoFoto.files && campoFoto.files.length ? campoFoto.files[0].name : ''"
+            (click)="campoFoto.click()">
+
+          <!-- Input real, oculto -->
+          <input
+            type="file"
+            #campoFoto
+            accept="image/*"
+            hidden
+            (change)="previsualizarFoto($event)">
+
+          <!-- Boton que abre el selector de archivos -->
+          <button type="button" class="btn-browse" (click)="campoFoto.click()">
+            Browse
+          </button>
+
+        </div>
+
+        <p class="foto-error" *ngIf="mensajeFoto">
+          {{ mensajeFoto }}
+        </p>
+
+        <!-- BOTONES -->
+        <div class="foto-pie">
+
+          <button
+            type="button"
+            class="btn-guardar"
+            (click)="guardarFoto()"
+            [disabled]="cargandoFoto">
+            {{ cargandoFoto ? 'Guardando...' : 'Modificar' }}
+          </button>
+
+          <button
+            type="button"
+            class="btn-cancelar"
+            (click)="cerrarModalFoto()">
+            Cancelar
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+</div>

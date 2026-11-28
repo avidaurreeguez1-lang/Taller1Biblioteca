@@ -1,0 +1,10 @@
+.aviso-usuario {
+  display: inline-flex;
+  align-items: center;
+  padding: .4rem .7rem;
+  border-radius: 4px;
+  background: #e8f2f7;
+  color: #245b7a;
+  font-size: 12px;
+  font-weight: 600;
+}

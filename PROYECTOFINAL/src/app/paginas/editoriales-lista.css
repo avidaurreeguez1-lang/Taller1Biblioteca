@@ -1,0 +1,21 @@
+@import url('./usuarios-lista.css');
+
+.btn-nuevo {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+}
+
+.icono-btn {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
+.icono-estado {
+  width: 18px;
+  height: 18px;
+  display: block;
+  margin: 0 auto;
+  object-fit: contain;
+}

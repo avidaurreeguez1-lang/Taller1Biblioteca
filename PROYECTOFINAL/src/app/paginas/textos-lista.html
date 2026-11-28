@@ -1,0 +1,325 @@
+<fieldset class="gestion">
+
+  <legend class="titulo">Gestión Textos :</legend>
+
+  <div class="filtros">
+    <div class="campo campo-filtro">
+      <label class="etiqueta" for="filtro">Título o autor:</label>
+      <input id="filtro" type="text" class="filtro-texto" placeholder="Título o autor (Enter)"
+        name="filtro" [ngModel]="filtroTecla()" (ngModelChange)="filtroTecla.set($event)"
+        (keyup.enter)="filtrar()">
+    </div>
+    <div class="campo">
+      <label class="etiqueta">Área:</label>
+      <select [ngModel]="coda() === null ? '' : String(coda())" (ngModelChange)="cambiarArea($event)">
+        <option value="">Todas</option>
+        @for (a of areas(); track a.coda) {
+          <option [value]="a.coda">{{ a.nombre }}</option>
+        }
+      </select>
+    </div>
+    <div class="campo">
+      <label class="etiqueta">Editorial:</label>
+      <select [ngModel]="code() === null ? '' : String(code())" (ngModelChange)="cambiarEditorial($event)">
+        <option value="">Todas</option>
+        @for (e of editoriales(); track e.code) {
+          <option [value]="e.code">{{ e.nombre }}</option>
+        }
+      </select>
+    </div>
+    <div class="campo">
+      <label class="etiqueta">Tipo:</label>
+      <select [ngModel]="codtipo() === null ? '' : String(codtipo())" (ngModelChange)="cambiarTipo($event)">
+        <option value="">Todos</option>
+        @for (t of tipos(); track t.codtipo) {
+          <option [value]="t.codtipo">{{ t.nombre }}</option>
+        }
+      </select>
+    </div>
+    <div class="campo">
+      <label class="etiqueta">Estado:</label>
+      <select [ngModel]="estado() === null ? '' : String(estado())" (ngModelChange)="cambiarEstado($event)">
+        <option value="1">Activos</option>
+        <option value="0">Bajas</option>
+        <option value="">Todos</option>
+      </select>
+    </div>
+    <div class="lado-derecho">
+      <button type="button" class="btn-nuevo" (click)="nuevo()">+ Nuevo Texto</button>
+    </div>
+  </div>
+
+  @if (mensaje()) { <p class="aviso ok">{{ mensaje() }}</p> }
+  @if (error()) { <p class="aviso error">{{ error() }}</p> }
+  @if (cargando()) { <p class="aviso">Cargando...</p> }
+
+  <div class="tabla-wrap">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Título</th>
+          <th>Área</th>
+          <th>Editorial</th>
+          <th>Autores</th>
+          <th>Tipos</th>
+          <th class="col-estado">Estado</th>
+          <th class="col-accion" title="Modificar">M</th>
+          <th class="col-accion" title="Eliminar">B</th>
+          <th class="col-accion" title="Habilitar">H</th>
+          <th class="col-accion" title="Ver">V</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (f of filas(); track f.codt) {
+          <tr>
+            <td>{{ f.titulo }}</td>
+            <td>{{ f.area }}</td>
+            <td>{{ f.editorial }}</td>
+            <td>{{ f.autores || '—' }}</td>
+            <td>{{ f.tipos || '—' }}</td>
+            <td class="col-estado">
+              <span class="estado" [class.activo]="f.estado === 1" [class.anulado]="f.estado === 0"
+                    [title]="f.estado === 1 ? 'Activo' : 'Anulado'">
+                {{ f.estado === 1 ? '👍' : '👎' }}
+              </span>
+            </td>
+            <td class="col-accion">
+              <button type="button" (click)="modificar(f)" title="Modificar"><img src="/img/modificar.png" alt="Modificar"></button>
+            </td>
+            <td class="col-accion">
+              @if (f.estado !== 0) {
+                <button type="button" (click)="eliminar(f)" title="Eliminar"><img src="/img/eliminar.png" alt="Eliminar"></button>
+              }
+            </td>
+            <td class="col-accion">
+              @if (f.estado === 0 && estado() === 0) {
+                <button type="button" (click)="habilitar(f)" title="Habilitar"><img src="/img/habilitar.png" alt="Habilitar"></button>
+              }
+            </td>
+            <td class="col-accion">
+              <button type="button" (click)="ver(f)" title="Ver y imprimir ficha"><img src="/img/impresora.png" alt="Ver ficha"></button>
+            </td>
+          </tr>
+        }
+        @if (!cargando() && filas().length === 0) {
+          <tr><td colspan="10" class="sin-resultados">No hay registros para mostrar</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="paginador">
+    <button type="button" (click)="irA(pagina() - 1)" [disabled]="pagina() <= 1">&lt;&lt;</button>
+    @for (pg of paginas(); track pg) {
+      <button type="button" (click)="irA(pg)" [class.activo]="pg === pagina()">{{ pg }}</button>
+    }
+    <button type="button" (click)="irA(pagina() + 1)" [disabled]="pagina() >= totalPaginas()">&gt;&gt;</button>
+    <span class="total">Total: {{ total() }}</span>
+  </div>
+
+  <!-- Alta / modificación de texto -->
+  @if (modal()) {
+    <div class="modal-backdrop" (click)="cerrar()"></div>
+    <div class="modal">
+      <div class="modal-caja modal-ancha">
+        <h3>{{ editando() ? 'Modificar Texto' : 'Nuevo Texto' }}</h3>
+
+        <div class="fila">
+          <label>Título:</label>
+          <input type="text" name="titulo" maxlength="150" [ngModel]="form().titulo"
+                 (ngModelChange)="setForm('titulo', $event)">
+        </div>
+        <div class="fila">
+          <label>Resumen:</label>
+          <textarea name="resumen" rows="3" maxlength="1000" [ngModel]="form().resumen"
+                    (ngModelChange)="setForm('resumen', $event)"></textarea>
+        </div>
+        <div class="fila">
+          <label>ISBN:</label>
+          <input type="text" name="isbn" maxlength="20" [ngModel]="form().isbn"
+                 (ngModelChange)="setForm('isbn', $event)">
+        </div>
+        <div class="fila">
+          <label>Edición:</label>
+          <input type="number" name="edicion" min="1" [ngModel]="form().edicion"
+                 (ngModelChange)="setForm('edicion', $event !== '' ? Number($event) : null)">
+        </div>
+        <div class="fila">
+          <label>Fecha publicación:</label>
+          <input type="date" name="fechapub" [ngModel]="form().fechapub"
+                 (ngModelChange)="setForm('fechapub', $event)">
+        </div>
+        <div class="fila">
+          <label>Área:</label>
+          <select name="coda" [ngModel]="form().coda ?? ''"
+                  (ngModelChange)="setForm('coda', $event !== '' ? Number($event) : null)">
+            <option value="">-- Seleccione --</option>
+            @for (a of areas(); track a.coda) { <option [value]="a.coda">{{ a.nombre }}</option> }
+          </select>
+        </div>
+        <div class="fila">
+          <label>Editorial:</label>
+          <select name="code" [ngModel]="form().code ?? ''"
+                  (ngModelChange)="setForm('code', $event !== '' ? Number($event) : null)">
+            <option value="">-- Seleccione --</option>
+            @for (e of editoriales(); track e.code) { <option [value]="e.code">{{ e.nombre }}</option> }
+          </select>
+        </div>
+
+        <div class="bloque-lista">
+          <span class="bloque-titulo">Autores disponibles</span>
+          <table class="tabla-interna">
+            <tbody>
+              @for (a of autoresDisponibles(); track a.coda) {
+                <tr>
+                  <td>{{ nombreAutor(a) }}</td>
+                  <td class="col-boton"><button type="button" class="btn-agregar" title="Agregar autor" (click)="agregarAutor(a)">+</button></td>
+                </tr>
+              }
+              @if (autoresDisponibles().length === 0) {
+                <tr><td colspan="2" class="hint">No hay autores disponibles</td></tr>
+              }
+            </tbody>
+          </table>
+          <span class="bloque-titulo">Autores del texto</span>
+          <table class="tabla-interna">
+            <tbody>
+              @for (a of autoresSel(); track $index) {
+                <tr>
+                  <td>{{ nombreAutor(a) }}</td>
+                  <td class="col-boton"><button type="button" class="btn-quitar" title="Quitar autor" (click)="quitarAutor(a.coda)">–</button></td>
+                </tr>
+              }
+              @if (autoresSel().length === 0) {
+                <tr><td colspan="2" class="hint">Sin autores seleccionados</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="bloque-lista">
+          <span class="bloque-titulo">Tipos disponibles</span>
+          <table class="tabla-interna">
+            <tbody>
+              @for (t of tiposDisponibles(); track t.codtipo) {
+                <tr>
+                  <td>{{ t.nombre }}</td>
+                  <td class="col-boton"><button type="button" class="btn-agregar" title="Agregar tipo" (click)="agregarTipo(t)">+</button></td>
+                </tr>
+              }
+              @if (tiposDisponibles().length === 0) {
+                <tr><td colspan="2" class="hint">No hay tipos disponibles</td></tr>
+              }
+            </tbody>
+          </table>
+          <span class="bloque-titulo">Tipos del texto</span>
+          <table class="tabla-interna">
+            <tbody>
+              @for (t of tiposSel(); track $index) {
+                <tr>
+                  <td>{{ t.nombre }}</td>
+                  <td>
+                    @if (t.docum) {
+                      <a [href]="urlDoc(t.docum)" target="_blank" rel="noopener">{{ t.docum }}</a>
+                    }
+                    @if (esConDocumento(t)) {
+                      <input type="file" class="input-archivo" (change)="seleccionarArchivo(t, $event)"
+                             [attr.aria-label]="'Documento de ' + t.nombre">
+                    }
+                  </td>
+                  <td class="col-boton"><button type="button" class="btn-quitar" title="Quitar tipo" (click)="quitarTipo(t.codtipo)">–</button></td>
+                </tr>
+              }
+              @if (tiposSel().length === 0) {
+                <tr><td colspan="3" class="hint">Sin tipos seleccionados</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        @if (formError()) { <p class="error">{{ formError() }}</p> }
+        <div class="modal-pie centrado">
+          <button type="button" class="btn-guardar" (click)="guardar()">{{ editando() ? 'Modificar' : 'Guardar' }}</button>
+          <button type="button" class="btn-cancelar" (click)="cerrar()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Ficha imprimible -->
+  @if (modalFicha()) {
+    <div class="modal-backdrop" (click)="cerrarFicha()"></div>
+    <div class="modal">
+      <div class="modal-caja modal-ancha">
+        @if (detalle(); as d) {
+          <h3>Ficha del texto</h3>
+          <div class="ficha">
+            <p><strong>Título:</strong> {{ d.titulo }}</p>
+            <p><strong>Resumen:</strong> {{ d.resumen || '—' }}</p>
+            <p><strong>ISBN:</strong> {{ d.isbn || '—' }} &nbsp; <strong>Edición:</strong> {{ d.edicion || '—' }}</p>
+            <p><strong>Fecha de publicación:</strong> {{ (d.fechapub | date:'dd-MM-yyyy') || '—' }}</p>
+            <p><strong>Autores:</strong>
+              @for (a of d.autores ?? []; track $index) {
+                <span class="chip">{{ nombreAutor(a) }}</span>
+              }
+              @if ((d.autores ?? []).length === 0) { <span>—</span> }
+            </p>
+            <p><strong>Tipos:</strong>
+              @for (t of d.tipos ?? []; track $index) {
+                <span class="chip">
+                  {{ t.nombre }}
+                  @if (t.docum) {
+                    <a [href]="urlDoc(t.docum)" target="_blank" rel="noopener">{{ t.docum }}</a>
+                  }
+                </span>
+              }
+              @if ((d.tipos ?? []).length === 0) { <span>—</span> }
+            </p>
+          </div>
+          <div class="modal-pie centrado">
+            <button type="button" class="btn-guardar" (click)="imprimir()">Imprimir</button>
+            <button type="button" class="btn-cancelar" (click)="cerrarFicha()">Cerrar</button>
+          </div>
+        }
+      </div>
+    </div>
+    @if (detalle(); as d) {
+      <div class="ficha-impresion">
+        <h1>Ficha del Texto</h1>
+        <table>
+          <tr><th>Título</th><td>{{ d.titulo }}</td></tr>
+          <tr><th>Resumen</th><td>{{ d.resumen || '—' }}</td></tr>
+          <tr><th>ISBN</th><td>{{ d.isbn || '—' }}</td></tr>
+          <tr><th>Edición</th><td>{{ d.edicion || '—' }}</td></tr>
+          <tr><th>Fecha publicación</th><td>{{ (d.fechapub | date:'dd-MM-yyyy') || '—' }}</td></tr>
+          <tr>
+            <th>Autores</th>
+            <td>
+              @for (a of d.autores ?? []; track $index) {
+                <span>{{ nombreAutor(a) }}{{ $last ? '' : ',' }}</span>
+              }
+            </td>
+          </tr>
+          <tr>
+            <th>Tipos</th>
+            <td>
+              @for (t of d.tipos ?? []; track $index) {
+                <span>{{ t.nombre }}{{ t.docum ? ' (' + t.docum + ')' : '' }}{{ $last ? '' : ',' }}</span>
+              }
+            </td>
+          </tr>
+        </table>
+        <p class="pie-impresion">Sistema de Control e Inventario Bibliotecario — {{ fechaImpresion() }}</p>
+      </div>
+    }
+  }
+
+  <app-dialogo-confirmacion
+    [visible]="dialogoVisible()"
+    [titulo]="dialogoTitulo()"
+    [mensaje]="dialogoMensaje()"
+    (confirmado)="aceptarDialogo()"
+    (cancelado)="cancelarDialogo()">
+  </app-dialogo-confirmacion>
+
+</fieldset>

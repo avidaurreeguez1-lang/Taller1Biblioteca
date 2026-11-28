@@ -1,0 +1,52 @@
+@import url('./textos-lista.css');
+
+.col-radio {
+  width: 38px;
+  text-align: center;
+}
+
+.col-check {
+  width: 40px;
+  text-align: center;
+}
+
+.tabla tr.seleccionada {
+  background: #eff6ff;
+}
+
+.detalle {
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  margin-top: 1rem;
+  padding: .75rem;
+  min-width: 0;
+}
+
+.detalle legend {
+  color: #17324D;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0 .35rem;
+}
+
+.datos-detalle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  font-size: 13px;
+  margin-bottom: .6rem;
+}
+
+.tabla-detalle {
+  margin-top: .25rem;
+}
+
+.situacion {
+  white-space: nowrap;
+}
+
+.pie-detalle {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: .7rem;
+}

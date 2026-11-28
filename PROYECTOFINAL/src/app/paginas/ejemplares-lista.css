@@ -1,0 +1,35 @@
+@import url('./textos-lista.css');
+
+.sub-seccion {
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  margin: .75rem 0;
+  padding: .75rem;
+  min-width: 0;
+}
+
+.sub-seccion legend {
+  color: #17324D;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0 .35rem;
+}
+
+.col-radio {
+  width: 38px;
+  text-align: center;
+}
+
+.tabla tr.seleccionada {
+  background: #eff6ff;
+}
+
+.disponible {
+  font-size: 12px;
+  color: #15803d;
+  font-weight: 600;
+}
+
+.disponible.prestado {
+  color: #b45309;
+}
