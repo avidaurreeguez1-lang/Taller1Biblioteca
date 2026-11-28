@@ -1,0 +1,16 @@
+<div class='modal-backdrop' *ngIf='visible'></div>
+<div class='modal' *ngIf='visible' role='dialog' aria-modal='true'>
+  <div class='modal-content'>
+    <div class='modal-header'>
+      <h3>{{ titulo }}</h3>
+    </div>
+    <div class='modal-body'>
+      <p>{{ mensaje }}</p>
+    </div>
+    <div class='modal-footer'>
+      <button type='button' class='btn-cancel' (click)='cancelar()'>Cancelar</button>
+      <button type='button' class='btn-ok' (click)='aceptar()'>Aceptar</button>
+    </div>
+  </div>
+</div>
+
